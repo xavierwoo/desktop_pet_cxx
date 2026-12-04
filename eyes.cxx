@@ -3,6 +3,8 @@
 //
 
 #include "eyes.hxx"
+
+#include "listener.hxx"
 #include "raylib.h"
 #include "raymath.h"
 
@@ -33,10 +35,7 @@ void destroy_eyes() {
 
 }
 
-static auto get_mouse_position() -> Vector2 {
-    auto window_pos = GetWindowPosition();
-    return Vector2Subtract({static_cast<float>(mouse_x), static_cast<float>(mouse_y)}, window_pos);
-}
+
 
 static void calculate_eye_position() {
     left_eye_pos = Vector2Add(body_position, left_eye_offset_base);

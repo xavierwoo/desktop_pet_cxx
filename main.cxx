@@ -9,9 +9,7 @@ extern const int WINDOW_HEIGHT = 400;
 static void init() {
     SetConfigFlags(
         FLAG_WINDOW_TRANSPARENT |
-        // FLAG_WINDOW_UNDECORATED |
-        FLAG_WINDOW_TOPMOST |
-        FLAG_WINDOW_MOUSE_PASSTHROUGH
+        FLAG_WINDOW_TOPMOST
     );
 
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Desktop Pet");
@@ -23,6 +21,8 @@ static void init() {
 static void update() {
     update_body();
     update_eyes();
+
+    clear_events();
 }
 
 static void draw() {

@@ -3,19 +3,36 @@
 //
 
 #include "listener.hxx"
-extern "C" {
-    #include "uiohook.h"
-}
+#include "uiohook.h"
+#include "raymath.h"
 #include <iostream>
 
-int mouse_x;
-int mouse_y;
+static int mouse_x;
+static int mouse_y;
+
+static bool mouse_clicked = false;
+
+auto get_mouse_position() -> Vector2 {
+    const auto window_pos = GetWindowPosition();
+    return Vector2Subtract({static_cast<float>(mouse_x), static_cast<float>(mouse_y)}, window_pos);
+}
+
+auto is_mouse_clicked() -> bool {
+    if (mouse_clicked) {
+        mouse_clicked = false;
+        return true;
+    }
+    return false;
+}
 
 static void dispatch_proc(uiohook_event *event) {
     switch (event->type) {
         case EVENT_MOUSE_MOVED:
             mouse_x = event->data.mouse.x;
             mouse_y = event->data.mouse.y;
+            break;
+        case EVENT_MOUSE_CLICKED:
+            mouse_clicked = true;
             break;
         default:
             break;
@@ -34,4 +51,8 @@ Listener::Listener() {
 Listener::~Listener() {
     hook_stop();
     listener_thread.join();
+}
+
+void clear_events() {
+    mouse_clicked = false;
 }
