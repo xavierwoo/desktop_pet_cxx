@@ -6,7 +6,7 @@
 #define DESKTOP_PET_CXX_LISTENER_HXX
 
 #include <thread>
-#include "raylib.h"
+
 class Listener {
     std::thread listener_thread;
 public:
@@ -14,8 +14,5 @@ public:
     ~Listener();
 };
 
-auto get_mouse_position() -> Vector2;
-auto is_mouse_clicked() -> bool;
-void clear_events();
 
 #endif //DESKTOP_PET_CXX_LISTENER_HXX

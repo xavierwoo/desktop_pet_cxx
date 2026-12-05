@@ -27,10 +27,10 @@ FetchContent_MakeAvailable(uiohook)
 add_executable(desktop_pet_cxx main.cxx
         listener.cxx
         listener.hxx
-        body.cxx
-        body.hxx
-        eyes.cxx
-        eyes.hxx
+        eye.cxx
+        eye.hxx
+        pet.cxx
+        pet.hxx
 )
 
 target_include_directories(desktop_pet_cxx PRIVATE

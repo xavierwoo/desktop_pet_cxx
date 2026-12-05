@@ -4,33 +4,50 @@
 
 #include "listener.hxx"
 #include "uiohook.h"
+#include "raylib.h"
 #include "raymath.h"
 #include <iostream>
 #include <atomic>
+#include <queue>
+#include <mutex>
 
 using std::atomic;
 
-static atomic<int> mouse_x;
-static atomic<int> mouse_y;
-static atomic<bool> mouse_clicked = false;
+std::queue<Vector2> mouse_left_pressed_queue;
+std::mutex mouse_left_pressed_queue_mutex;
 
-auto get_mouse_position() -> Vector2 {
-    const auto window_pos = GetWindowPosition();
-    return Vector2Subtract({static_cast<float>(mouse_x), static_cast<float>(mouse_y)}, window_pos);
+std::queue<Vector2> mouse_moved_queue;
+std::mutex mouse_moved_queue_mutex;
+
+static auto mouse_global_to_local(const int x, const int y) -> Vector2 {
+    const Vector2 mouse_global_pos {
+        .x = static_cast<float>(x), .y = static_cast<float>(y)
+    };
+    const Vector2 window_pos = GetWindowPosition();
+    return Vector2Subtract(mouse_global_pos, window_pos);
 }
 
-auto is_mouse_clicked() -> bool {
-    return mouse_clicked.exchange(false);
+static void push_mouse_left_pressed_queue(const uiohook_event* event) {
+    const auto mouse_pos = mouse_global_to_local(event->data.mouse.x, event->data.mouse.y);
+    std::lock_guard lock(mouse_left_pressed_queue_mutex);
+    mouse_left_pressed_queue.push(mouse_pos);
+}
+
+static void push_mouse_moved_queue(const uiohook_event* event) {
+    const auto mouse_pos = mouse_global_to_local(event->data.mouse.x, event->data.mouse.y);
+    std::lock_guard lock(mouse_moved_queue_mutex);
+    mouse_moved_queue.push(mouse_pos);
 }
 
 static void dispatch_proc(uiohook_event *event) {
     switch (event->type) {
-        case EVENT_MOUSE_MOVED:
-            mouse_x.store(event->data.mouse.x);
-            mouse_y.store(event->data.mouse.y);
+        case EVENT_MOUSE_PRESSED:
+            if (event->data.mouse.button == MOUSE_BUTTON1) {
+                push_mouse_left_pressed_queue(event);
+            }
             break;
-        case EVENT_MOUSE_CLICKED:
-            mouse_clicked.store(true);
+        case EVENT_MOUSE_MOVED:
+            push_mouse_moved_queue(event);
             break;
         default:
             break;
@@ -49,8 +66,4 @@ Listener::Listener() {
 Listener::~Listener() {
     hook_stop();
     listener_thread.join();
-}
-
-void clear_events() {
-    mouse_clicked.store(false);
 }

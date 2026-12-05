@@ -1,7 +1,6 @@
 #include "raylib.h"
 #include "listener.hxx"
-#include "body.hxx"
-#include "eyes.hxx"
+#include "pet.hxx"
 
 extern const int WINDOW_WIDTH = 400;
 extern const int WINDOW_HEIGHT = 400;
@@ -13,44 +12,25 @@ static void init() {
     );
 
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Desktop Pet");
-    SetTargetFPS(60);
-    init_body();
-    init_eyes();
+    // SetTargetFPS(120);
 }
 
-static void update() {
-    update_body();
-    update_eyes();
-
-    clear_events();
-}
-
-static void draw() {
-    BeginDrawing();
-    ClearBackground(BLANK);
-
-    draw_body();
-    draw_eyes();
-
-    EndDrawing();
-}
-
-static void destroy() {
-    destroy_body();
-    destroy_eyes();
-    CloseWindow();
-}
 
 int main() {
     Listener listener;
 
     init();
+    Pet pet;
 
     while (!WindowShouldClose()){
-        update();
-        draw();
+        pet.update();
+
+        BeginDrawing();
+            ClearBackground(BLANK);
+            pet.draw();
+        EndDrawing();
     }
 
-    destroy();
+    CloseWindow();
     return 0;
 }
