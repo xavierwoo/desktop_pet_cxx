@@ -21,8 +21,8 @@ class Pet {
 
     void toggle_pass_through();
 
-    void process_mouse_left_queues();
-    void process_mouse_moved_queue();
+    auto process_mouse_left_queue() -> int;
+    auto process_mouse_moved_queue() -> int;
 
 public:
     Pet();

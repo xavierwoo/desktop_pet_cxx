@@ -57,7 +57,6 @@ void Eye::looking_to_focus() {
             iris_offset = Vector2Scale(Vector2Normalize(iris_offset), iris_offset_length_max);
         }
     }else {
-        const Vector2 direction = Vector2Normalize(Vector2Subtract(position, iris_position));
-        iris_offset += Vector2Scale(direction, GetFrameTime() * IRIS_RETURN_SPEED);
+        iris_offset = Vector2Scale(iris_offset, 0.9f);
     }
 }

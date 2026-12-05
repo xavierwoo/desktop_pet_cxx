@@ -38,11 +38,15 @@ void Pet::update() {
 
     toggle_pass_through();
 
-    process_mouse_moved_queue();
-    process_mouse_left_queues();
-    // std::lock_guard lock(mouse_left_pressed_queue_mutex);
-    // std::cout<<mouse_left_pressed_queue.size()<<std::endl;
-    // mouse_left_pressed_queue = {};
+    int process_count = 0;
+    process_count += process_mouse_moved_queue();
+    process_count += process_mouse_left_queue();
+
+    if (process_count == 0) {
+        SetTargetFPS(30);
+    }else {
+        SetTargetFPS(240);
+    }
 }
 
 void Pet::draw() const {
@@ -68,22 +72,24 @@ void Pet::toggle_pass_through() {
     }
 }
 
-void Pet::process_mouse_left_queues() {
+auto Pet::process_mouse_left_queue() -> int {
     std::lock_guard lock(mouse_left_pressed_queue_mutex);
-    if (mouse_left_pressed_queue.empty()) {return;}
+    if (mouse_left_pressed_queue.empty()) {return 0;}
     const Vector2 mouse_pos = mouse_left_pressed_queue.front();
     mouse_left_pressed_queue.pop();
     for (auto& eye : eyes) {
         eye.set_focus(mouse_pos);
     }
+    return 1;
 }
 
-void Pet::process_mouse_moved_queue() {
+auto Pet::process_mouse_moved_queue()-> int {
     std::lock_guard lock(mouse_moved_queue_mutex);
-    if (mouse_moved_queue.empty()) {return;}
+    if (mouse_moved_queue.empty()) {return 0;}
     const Vector2 mouse_pos = mouse_moved_queue.front();
     mouse_moved_queue.pop();
     for (auto& eye : eyes) {
         eye.set_focus(mouse_pos);
     }
+    return 1;
 }
