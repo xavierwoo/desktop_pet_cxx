@@ -16,7 +16,8 @@ FetchContent_MakeAvailable(raylib) # 声明下载的raylib库可用，以便后�
 
 FetchContent_Declare(
         uiohook
-        GIT_REPOSITORY https://github.com/kwhat/libuiohook.git
+#        GIT_REPOSITORY https://github.com/kwhat/libuiohook.git
+        GIT_REPOSITORY http://47.95.246.101:3000/xinyun/libuiohook.git
         GIT_TAG 1.2.2
         GIT_SHALLOW TRUE
 )

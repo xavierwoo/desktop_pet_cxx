@@ -6,11 +6,13 @@
 #include "uiohook.h"
 #include "raymath.h"
 #include <iostream>
+#include <atomic>
 
-static int mouse_x;
-static int mouse_y;
+using std::atomic;
 
-static bool mouse_clicked = false;
+static atomic<int> mouse_x;
+static atomic<int> mouse_y;
+static atomic<bool> mouse_clicked = false;
 
 auto get_mouse_position() -> Vector2 {
     const auto window_pos = GetWindowPosition();
@@ -18,21 +20,17 @@ auto get_mouse_position() -> Vector2 {
 }
 
 auto is_mouse_clicked() -> bool {
-    if (mouse_clicked) {
-        mouse_clicked = false;
-        return true;
-    }
-    return false;
+    return mouse_clicked.exchange(false);
 }
 
 static void dispatch_proc(uiohook_event *event) {
     switch (event->type) {
         case EVENT_MOUSE_MOVED:
-            mouse_x = event->data.mouse.x;
-            mouse_y = event->data.mouse.y;
+            mouse_x.store(event->data.mouse.x);
+            mouse_y.store(event->data.mouse.y);
             break;
         case EVENT_MOUSE_CLICKED:
-            mouse_clicked = true;
+            mouse_clicked.store(true);
             break;
         default:
             break;
@@ -54,5 +52,5 @@ Listener::~Listener() {
 }
 
 void clear_events() {
-    mouse_clicked = false;
+    mouse_clicked.store(false);
 }
