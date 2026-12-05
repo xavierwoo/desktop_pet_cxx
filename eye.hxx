@@ -12,6 +12,8 @@ class Eye {
     Vector2 body_position{};
     Vector2 base_offset;
     Vector2 position{};
+    Vector2 offset{};
+    float offset_length_max{0};
 
     Vector2 iris_offset{};
     Vector2 iris_position{};
