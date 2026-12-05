@@ -1,5 +1,5 @@
 //
-// Created by 吴 歆韵 on 2026/12/4.
+// Created by Ksavero Woo on 2026/12/4.
 //
 
 #ifndef DESKTOP_PET_CXX_EYES_HXX
