@@ -11,6 +11,11 @@
 class Mouse {
     const Vector2 position_base;
     Rectangle mouse_rect;
+    Rectangle left_button_rect;
+    Rectangle right_button_rect;
+
+    bool pressing_left{false};
+    bool pressing_right{false};
 
     std::optional<Vector2> target{std::nullopt};
 
@@ -23,6 +28,13 @@ public:
 
     [[nodiscard]] auto get_position() const -> Vector2;
     void set_target(Vector2);
+    void press_left();
+    void release_left();
+
+    void press_right();
+    void release_right();
+
+    [[nodiscard]] auto is_pressing() const -> bool {return pressing_left;}
 };
 
 

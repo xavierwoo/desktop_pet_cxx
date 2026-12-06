@@ -19,6 +19,8 @@ class Limb {
     float mouse_idle_timer{0.0f};
     Vector2 paw_offset{};
 
+    bool is_pressing{false};
+
     void calculate_elbow();
 
     void paw_update(Vector2);
@@ -34,6 +36,7 @@ public:
     void set_mouse_target(Vector2);
 
     [[nodiscard]] auto get_paw_position() const -> Vector2 {return points[2];}
+    void set_is_pressing(const bool value){is_pressing = value;};
 };
 
 

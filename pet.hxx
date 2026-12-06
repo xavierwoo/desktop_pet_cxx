@@ -37,7 +37,10 @@ class Pet {
 
     void toggle_pass_through();
 
-    auto process_mouse_left_queue() -> int;
+    auto process_mouse_left_quest() -> int;
+    void process_mouse_left_released_quest();
+    auto process_mouse_right_quest() -> int;
+    void process_mouse_right_released_quest();
     auto process_mouse_moved_queue() -> int;
 
     void eyes_update();

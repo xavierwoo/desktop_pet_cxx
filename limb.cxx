@@ -47,7 +47,7 @@ void Limb::paw_update(const Vector2 body_position) {
     paw_offset = Vector2Add(paw_offset, movement);
     points[2] = Vector2Add(paw_idle_pos, paw_offset);
 
-    if (movement.x == 0.0f && movement.y == 0.0f) {
+    if (movement.x == 0.0f && movement.y == 0.0f && ! is_pressing) {
         mouse_idle_timer += GetFrameTime();
     }else {
         mouse_idle_timer = 0.0f;

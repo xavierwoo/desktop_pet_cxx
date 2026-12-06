@@ -16,8 +16,11 @@ using std::print;
 extern const int WINDOW_WIDTH;
 extern const int WINDOW_HEIGHT;
 
-extern std::queue<Vector2> mouse_left_pressed_queue;
-extern std::mutex mouse_left_pressed_queue_mutex;
+
+extern std::atomic<bool> mouse_left_pressed;
+extern std::atomic<bool> mouse_left_released;
+extern std::atomic<bool> mouse_right_pressed;
+extern std::atomic<bool> mouse_right_released;
 
 extern std::queue<Vector2> mouse_moved_queue;
 extern std::mutex mouse_moved_queue_mutex;
@@ -53,7 +56,10 @@ void Pet::update() {
 
     int process_count = 0;
     process_count += process_mouse_moved_queue();
-    process_count += process_mouse_left_queue();
+    process_count += process_mouse_left_quest();
+    process_mouse_left_released_quest();
+    process_count += process_mouse_right_quest();
+    process_mouse_right_released_quest();
 
     if (process_count == 0) {
         SetTargetFPS(30);
@@ -74,9 +80,10 @@ void Pet::draw() const {
 }
 
 void Pet::toggle_pass_through() {
-    std::lock_guard lock(mouse_left_pressed_queue_mutex);
-    if (mouse_left_pressed_queue.empty()) {return;}
-    const Vector2 mouse_pos = mouse_left_pressed_queue.front();
+    if (mouse_left_released == false) {return;}
+    std::lock_guard lock(mouse_moved_queue_mutex);
+    if (mouse_moved_queue.empty()) {return;}
+    const Vector2 mouse_pos = mouse_moved_queue.front();
     if (CheckCollisionPointCircle(mouse_pos, body_position, body_radius)) {
         if (showing_window_caption) {
             showing_window_caption = false;
@@ -88,17 +95,37 @@ void Pet::toggle_pass_through() {
     }
 }
 
-auto Pet::process_mouse_left_queue() -> int {
-    std::lock_guard lock(mouse_left_pressed_queue_mutex);
-    if (mouse_left_pressed_queue.empty()) {return 0;}
-    const Vector2 mouse_pos = mouse_left_pressed_queue.front();
-    mouse_left_pressed_queue.pop();
-    for (auto& eye : eyes) {
-        eye.set_focus(mouse_pos);
-    }
+auto Pet::process_mouse_left_quest() -> int {
+    if (mouse_left_pressed == false) {return 0;}
+    mouse_left_pressed.store(false);
+    limbs[0].set_is_pressing(true);
+    mouse.press_left();
     return 1;
 }
 
+void Pet::process_mouse_left_released_quest() {
+    if (mouse_left_released == true) {
+        mouse_left_released.store(false);
+        mouse.release_left();
+        limbs[0].set_is_pressing(false);
+    }
+}
+
+auto Pet::process_mouse_right_quest() -> int {
+    if (mouse_right_pressed == false) {return 0;}
+    mouse_right_pressed.store(false);
+    limbs[0].set_is_pressing(true);
+    mouse.press_right();
+    return 1;
+}
+
+void Pet::process_mouse_right_released_quest() {
+    if (mouse_right_released == true) {
+        mouse_right_released.store(false);
+        mouse.release_right();
+        limbs[0].set_is_pressing(false);
+    }
+}
 auto Pet::process_mouse_moved_queue()-> int {
     std::lock_guard lock(mouse_moved_queue_mutex);
     if (mouse_moved_queue.empty()) {return 0;}
