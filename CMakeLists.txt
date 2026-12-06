@@ -33,6 +33,8 @@ add_executable(desktop_pet_cxx main.cxx
         pet.hxx
         limb.cxx
         limb.hxx
+        mouse.cxx
+        mouse.hxx
 )
 
 target_include_directories(desktop_pet_cxx PRIVATE

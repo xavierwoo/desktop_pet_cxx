@@ -33,7 +33,8 @@ Pet::Pet() :
         Limb({.x = 40.0f, .y = -20.0f}, {.x = 60.0f, .y = 50.0f}),
         Limb({.x = -25.0f, .y = 30.0f}, {.x = -30.0f, .y = 70.0f}),
         Limb({.x = 25.0f, .y = 30.0f}, {.x = 30.0f, .y = 70.0f}),
-    })
+    }),
+    mouse({body_position.x - 120.0f, body_position.y + 80.0f})
 {
 }
 
@@ -41,6 +42,7 @@ void Pet::update() {
 
     eyes_update();
     limbs_update();
+    mouse.update();
 
     toggle_pass_through();
 
@@ -63,6 +65,7 @@ void Pet::draw() const {
     for (auto& eye : eyes) {
         eye.draw();
     }
+    mouse.draw();
 }
 
 void Pet::toggle_pass_through() {

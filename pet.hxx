@@ -10,6 +10,7 @@
 #include <random>
 #include "eye.hxx"
 #include "limb.hxx"
+#include "mouse.hxx"
 
 class Eye;
 
@@ -31,6 +32,8 @@ class Pet {
     std::mt19937 rng{std::random_device{}()};
 
     std::array<Limb, 4> limbs;
+
+    Mouse mouse;
 
     void toggle_pass_through();
 

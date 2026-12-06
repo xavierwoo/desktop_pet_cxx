@@ -13,9 +13,6 @@ class Limb {
 
     Vector2 body_position{};
     Vector2 points[3]{};
-    // Vector2 anker{};
-    // Vector2 paw{};
-    // Vector2 elbow{};
 
     void calculate_elbow();
 
