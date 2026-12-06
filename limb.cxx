@@ -4,17 +4,21 @@
 
 #include "limb.hxx"
 #include "raymath.h"
+#include <cmath>
+#include <print>
+using std::print;
 
-Limb::Limb(const Vector2 body, const Vector2 paw):
-    anker_base(body), paw_base(paw)
+constexpr float LIMB_MOVING_SPEED = 20.0f;
+
+Limb::Limb(const Vector2 body, const Vector2 paw, const float bd):
+    anker_base(body), paw_base(paw), bend_direction(bd)
 {}
 
-void Limb::update(const Vector2 bp) {
-    body_position = bp;
-
+void Limb::update(const Vector2 body_position) {
     points[0] = Vector2Add(body_position, anker_base);
-    points[2] = Vector2Add(body_position, paw_base);
+    paw_update(body_position);
     calculate_elbow();
+
 }
 
 void Limb::draw() const {
@@ -25,7 +29,30 @@ void Limb::calculate_elbow() {
     const auto [x, y] = Vector2Subtract(points[0], points[2]);
     const Vector2 perpendicular = Vector2Normalize({.x = -y, .y = x});
     const Vector2 mid = Vector2Scale(Vector2Add(points[0], points[2]), 0.5f);
-    const float distance = (points[2].x - points[0].x) * 2;
+    const float distance = bend_direction * std::fabsf(points[2].x - points[0].x);
 
     points[1] = Vector2Add(mid, Vector2Scale(perpendicular, distance));
+}
+
+void Limb::set_target(const Vector2 t) {
+    target = t;
+}
+
+void Limb::paw_update(const Vector2 body_position) {
+    const Vector2 paw_idle_pos = Vector2Add(body_position, paw_base);
+    const Vector2 current_paw = Vector2Add(paw_idle_pos, paw_offset);
+    const Vector2 movement = target.has_value() ?
+        calc_paw_movement(current_paw, *target) :
+        calc_paw_movement(current_paw, paw_idle_pos);
+    paw_offset = Vector2Add(paw_offset, movement);
+    points[2] = Vector2Add(paw_idle_pos, paw_offset);
+}
+
+auto Limb::calc_paw_movement(const Vector2 curr, const Vector2 tar) -> Vector2 {
+    const float distance = Vector2Distance(curr, tar);
+    if (distance > 0.1f) {
+        const Vector2 direction = Vector2Normalize(Vector2Subtract(tar, curr));
+        return Vector2Scale(direction, GetFrameTime() * LIMB_MOVING_SPEED * distance);
+    }
+    return Vector2Zero();
 }

@@ -5,6 +5,7 @@
 #include "eye.hxx"
 #include "listener.hxx"
 #include "raymath.h"
+#include <algorithm>
 
 static constexpr float IRIS_RADIUS = 5.0f;
 static constexpr float MOVING_SPEED = 200.0f;

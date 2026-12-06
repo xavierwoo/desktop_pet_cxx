@@ -6,10 +6,14 @@
 #define DESKTOP_PET_CXX_MOUSE_HXX
 
 #include "raylib.h"
+#include <optional>
 
 class Mouse {
     const Vector2 position_base;
     Rectangle mouse_rect;
+
+    std::optional<Vector2> target{std::nullopt};
+
 public:
     Mouse(Vector2);
     ~Mouse() = default;
@@ -17,6 +21,8 @@ public:
     void update();
     void draw() const;
 
+    [[nodiscard]] auto get_position() const -> Vector2;
+    void set_target(Vector2);
 };
 
 

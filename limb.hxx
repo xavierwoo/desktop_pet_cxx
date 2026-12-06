@@ -5,23 +5,34 @@
 #ifndef DESKTOP_PET_CXX_LIMB_HXX
 #define DESKTOP_PET_CXX_LIMB_HXX
 
+#include <optional>
 #include "raylib.h"
 
 class Limb {
     const Vector2 anker_base;
     const Vector2 paw_base;
+    const float bend_direction;
 
-    Vector2 body_position{};
     Vector2 points[3]{};
+
+    std::optional<Vector2> target{std::nullopt};
+    Vector2 paw_offset{};
 
     void calculate_elbow();
 
+    void paw_update(Vector2);
+    static auto calc_paw_movement(Vector2, Vector2) -> Vector2;
+
 public:
-    Limb(Vector2, Vector2);
+    Limb(Vector2, Vector2, float);
     ~Limb() = default;
 
     void update(Vector2);
     void draw() const;
+
+    void set_target(Vector2);
+
+    auto get_paw_position() const -> Vector2 {return points[2];}
 };
 
 

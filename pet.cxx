@@ -7,6 +7,11 @@
 #include <iostream>
 #include <mutex>
 #include <queue>
+#include <print>
+
+#include "raymath.h"
+
+using std::print;
 
 extern const int WINDOW_WIDTH;
 extern const int WINDOW_HEIGHT;
@@ -29,10 +34,10 @@ Pet::Pet() :
         Eye({.x = 17.0f, .y = 0.0f})
     }),
     limbs({
-        Limb({.x = -40.0f, .y = -20.0f}, {.x = -60.0f, .y = 50.0f}),
-        Limb({.x = 40.0f, .y = -20.0f}, {.x = 60.0f, .y = 50.0f}),
-        Limb({.x = -25.0f, .y = 30.0f}, {.x = -30.0f, .y = 70.0f}),
-        Limb({.x = 25.0f, .y = 30.0f}, {.x = 30.0f, .y = 70.0f}),
+        Limb({.x = -40.0f, .y = -20.0f}, {.x = -60.0f, .y = 50.0f}, -1.0f),
+        Limb({.x = 40.0f, .y = -20.0f}, {.x = 60.0f, .y = 50.0f}, 1.0f),
+        Limb({.x = -25.0f, .y = 30.0f}, {.x = -30.0f, .y = 70.0f}, -1.0f),
+        Limb({.x = 25.0f, .y = 30.0f}, {.x = 30.0f, .y = 70.0f}, 1.0f),
     }),
     mouse({body_position.x - 120.0f, body_position.y + 80.0f})
 {
@@ -58,6 +63,7 @@ void Pet::update() {
 }
 
 void Pet::draw() const {
+    mouse.draw();
     for (auto& limb : limbs) {
         limb.draw();
     }
@@ -65,7 +71,6 @@ void Pet::draw() const {
     for (auto& eye : eyes) {
         eye.draw();
     }
-    mouse.draw();
 }
 
 void Pet::toggle_pass_through() {
@@ -97,11 +102,25 @@ auto Pet::process_mouse_left_queue() -> int {
 auto Pet::process_mouse_moved_queue()-> int {
     std::lock_guard lock(mouse_moved_queue_mutex);
     if (mouse_moved_queue.empty()) {return 0;}
-    const Vector2 mouse_pos = mouse_moved_queue.front();
+    const Vector2 real_mouse_pos = mouse_moved_queue.front();
     mouse_moved_queue.pop();
     for (auto& eye : eyes) {
-        eye.set_focus(mouse_pos);
+        eye.set_focus(real_mouse_pos);
     }
+
+    const Vector2 virtual_mouse_pos = mouse.get_position();
+    limbs[0].set_target(virtual_mouse_pos);
+
+    const float screen_w_half = static_cast<float>(GetMonitorWidth(0)) / 2.0f;
+    const float screen_h_half = static_cast<float>(GetMonitorHeight(0)) / 2.0f;
+
+    const Vector2 virtual_mouse_offset = {
+        .x = real_mouse_pos.x / screen_w_half * 20.0f,
+        .y = real_mouse_pos.y / screen_h_half * 20.0f
+    };
+
+    mouse.set_target(virtual_mouse_offset);
+
     return 1;
 }
 

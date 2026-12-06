@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.4)
 project(desktop_pet_cxx)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 # 从Git仓库下载raylib
 include(FetchContent) # 声明以下内容是需要从网络下载的
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE) # raylib库中包含了一些例子程序。这里设置不编译它们，可以让速度更快一些
