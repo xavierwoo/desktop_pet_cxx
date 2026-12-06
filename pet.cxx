@@ -25,8 +25,14 @@ Pet::Pet() :
     body_radius(50.0f),
     showing_window_caption(true),
     eyes ({
-        Eye({.x = -20.0f, .y = -15.0f}),
-        Eye({.x = 20.0f, .y = -15.0f})
+        Eye({.x = -17.0f, .y = 0.0f}),
+        Eye({.x = 17.0f, .y = 0.0f})
+    }),
+    limbs({
+        Limb({.x = -40.0f, .y = -20.0f}, {.x = -60.0f, .y = 50.0f}),
+        Limb({.x = 40.0f, .y = -20.0f}, {.x = 60.0f, .y = 50.0f}),
+        Limb({.x = -25.0f, .y = 30.0f}, {.x = -30.0f, .y = 70.0f}),
+        Limb({.x = 25.0f, .y = 30.0f}, {.x = 30.0f, .y = 70.0f}),
     })
 {
 }
@@ -34,6 +40,7 @@ Pet::Pet() :
 void Pet::update() {
 
     eyes_update();
+    limbs_update();
 
     toggle_pass_through();
 
@@ -49,8 +56,10 @@ void Pet::update() {
 }
 
 void Pet::draw() const {
+    for (auto& limb : limbs) {
+        limb.draw();
+    }
     DrawCircleV(body_position, body_radius, BLACK);
-
     for (auto& eye : eyes) {
         eye.draw();
     }
@@ -118,5 +127,11 @@ void Pet::eyes_update(){
     }
     for (auto& eye : eyes) {
         eye.update(body_position, eye_radius_y);
+    }
+}
+
+void Pet::limbs_update() {
+    for (auto& limb : limbs) {
+        limb.update(body_position);
     }
 }

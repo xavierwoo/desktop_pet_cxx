@@ -9,6 +9,7 @@
 #include <array>
 #include <random>
 #include "eye.hxx"
+#include "limb.hxx"
 
 class Eye;
 
@@ -29,13 +30,15 @@ class Pet {
     float eye_blink_timer{0};
     std::mt19937 rng{std::random_device{}()};
 
+    std::array<Limb, 4> limbs;
+
     void toggle_pass_through();
 
     auto process_mouse_left_queue() -> int;
     auto process_mouse_moved_queue() -> int;
 
     void eyes_update();
-
+    void limbs_update();
 public:
     Pet();
     ~Pet() = default;

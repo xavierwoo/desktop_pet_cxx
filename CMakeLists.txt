@@ -31,6 +31,8 @@ add_executable(desktop_pet_cxx main.cxx
         eye.hxx
         pet.cxx
         pet.hxx
+        limb.cxx
+        limb.hxx
 )
 
 target_include_directories(desktop_pet_cxx PRIVATE

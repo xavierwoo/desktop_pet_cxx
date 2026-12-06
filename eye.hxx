@@ -28,7 +28,7 @@ class Eye {
 
     void looking_to_focus_update();
 public:
-    static constexpr float EYE_RADIUS = 10.0f;
+    static constexpr float EYE_RADIUS = 15.0f;
     Eye(Vector2);
     ~Eye() = default;
 
