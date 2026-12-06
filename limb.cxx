@@ -34,18 +34,28 @@ void Limb::calculate_elbow() {
     points[1] = Vector2Add(mid, Vector2Scale(perpendicular, distance));
 }
 
-void Limb::set_target(const Vector2 t) {
-    target = t;
+void Limb::set_mouse_target(const Vector2 t) {
+    mouse_target = t;
 }
 
 void Limb::paw_update(const Vector2 body_position) {
     const Vector2 paw_idle_pos = Vector2Add(body_position, paw_base);
     const Vector2 current_paw = Vector2Add(paw_idle_pos, paw_offset);
-    const Vector2 movement = target.has_value() ?
-        calc_paw_movement(current_paw, *target) :
+    const Vector2 movement = mouse_target.has_value() ?
+        calc_paw_movement(current_paw, *mouse_target) :
         calc_paw_movement(current_paw, paw_idle_pos);
     paw_offset = Vector2Add(paw_offset, movement);
     points[2] = Vector2Add(paw_idle_pos, paw_offset);
+
+    if (movement.x == 0.0f && movement.y == 0.0f) {
+        mouse_idle_timer += GetFrameTime();
+    }else {
+        mouse_idle_timer = 0.0f;
+    }
+
+    if (mouse_idle_timer >= 0.5f) {
+        mouse_target = std::nullopt;
+    }
 }
 
 auto Limb::calc_paw_movement(const Vector2 curr, const Vector2 tar) -> Vector2 {

@@ -3,13 +3,12 @@
 //
 
 #include "eye.hxx"
-#include "listener.hxx"
 #include "raymath.h"
 #include <algorithm>
 
 static constexpr float IRIS_RADIUS = 5.0f;
 static constexpr float MOVING_SPEED = 200.0f;
-static constexpr float MAX_FOCUSING_TIME = 2.0f;
+static constexpr float MAX_FOCUSING_TIME = 0.5f;
 
 Eye::Eye(const Vector2 bo) :
     base_offset(bo),

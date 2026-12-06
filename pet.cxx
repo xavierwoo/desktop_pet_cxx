@@ -109,7 +109,7 @@ auto Pet::process_mouse_moved_queue()-> int {
     }
 
     const Vector2 virtual_mouse_pos = mouse.get_position();
-    limbs[0].set_target(virtual_mouse_pos);
+    limbs[0].set_mouse_target(virtual_mouse_pos);
 
     const float screen_w_half = static_cast<float>(GetMonitorWidth(0)) / 2.0f;
     const float screen_h_half = static_cast<float>(GetMonitorHeight(0)) / 2.0f;

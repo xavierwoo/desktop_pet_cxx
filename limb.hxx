@@ -15,7 +15,8 @@ class Limb {
 
     Vector2 points[3]{};
 
-    std::optional<Vector2> target{std::nullopt};
+    std::optional<Vector2> mouse_target{std::nullopt};
+    float mouse_idle_timer{0.0f};
     Vector2 paw_offset{};
 
     void calculate_elbow();
@@ -30,9 +31,9 @@ public:
     void update(Vector2);
     void draw() const;
 
-    void set_target(Vector2);
+    void set_mouse_target(Vector2);
 
-    auto get_paw_position() const -> Vector2 {return points[2];}
+    [[nodiscard]] auto get_paw_position() const -> Vector2 {return points[2];}
 };
 
 
