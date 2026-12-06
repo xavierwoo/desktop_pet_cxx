@@ -45,6 +45,7 @@ static void dispatch_proc(uiohook_event *event) {
             }
             push_mouse_moved_queue(event);
             break;
+        case EVENT_MOUSE_WHEEL:
         case EVENT_MOUSE_MOVED:
             push_mouse_moved_queue(event);
             break;
