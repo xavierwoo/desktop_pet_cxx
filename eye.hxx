@@ -9,6 +9,7 @@
 #include <optional>
 
 class Eye {
+
     Vector2 body_position{};
     Vector2 base_offset;
     Vector2 position{};
@@ -22,13 +23,16 @@ class Eye {
     std::optional<Vector2> focus{std::nullopt};
     float focusing_time{0};
 
-    void looking_to_focus();
+    // for blinking
+    float radius_y;
 
+    void looking_to_focus_update();
 public:
+    static constexpr float EYE_RADIUS = 10.0f;
     Eye(Vector2);
     ~Eye() = default;
 
-    void update(Vector2);
+    void update(Vector2, float);
     void draw() const;
 
     void set_focus(Vector2);

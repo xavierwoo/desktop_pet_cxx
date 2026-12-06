@@ -6,36 +6,24 @@
 #include "listener.hxx"
 #include "raymath.h"
 
-static constexpr float EYE_RADIUS = 10.0f;
 static constexpr float IRIS_RADIUS = 5.0f;
 static constexpr float MOVING_SPEED = 200.0f;
 static constexpr float MAX_FOCUSING_TIME = 2.0f;
 
 Eye::Eye(const Vector2 bo) :
-    base_offset(bo)
+    base_offset(bo),
+    radius_y(EYE_RADIUS)
 {
 }
 
-void Eye::update(const Vector2 body_pos) {
+void Eye::update(const Vector2 body_pos, const float ry) {
     body_position = body_pos;
-
-    looking_to_focus();
-
-    position = Vector2Add(Vector2Add(body_position, base_offset), offset);
-
-    iris_position = Vector2Add(position, iris_offset);
-
-    if (focus.has_value()) {
-        focusing_time += GetFrameTime();
-        if (focusing_time > MAX_FOCUSING_TIME) {
-            focusing_time = 0;
-            focus = std::nullopt;
-        }
-    }
+    radius_y = ry;
+    looking_to_focus_update();
 }
 
 void Eye::draw() const {
-    DrawCircleV(position, EYE_RADIUS, WHITE);
+    DrawEllipseV(position, EYE_RADIUS, radius_y, WHITE);
     DrawCircleV(iris_position, IRIS_RADIUS, BLACK);
 }
 
@@ -49,7 +37,7 @@ void Eye::set_focus(const Vector2 new_focus) {
     iris_offset_length_max = distance / max_length * (EYE_RADIUS - IRIS_RADIUS);
 }
 
-void Eye::looking_to_focus() {
+void Eye::looking_to_focus_update() {
     if (focus.has_value()) {
         const Vector2 direction = Vector2Normalize(Vector2Subtract(*focus, iris_position));
 
@@ -66,5 +54,15 @@ void Eye::looking_to_focus() {
     }else {
         offset = Vector2Scale(offset, 0.9f);
         iris_offset = Vector2Scale(iris_offset, 0.9f);
+    }
+    position = Vector2Add(Vector2Add(body_position, base_offset), offset);
+    iris_position = Vector2Add(position, iris_offset);
+
+    if (focus.has_value()) {
+        focusing_time += GetFrameTime();
+        if (focusing_time > MAX_FOCUSING_TIME) {
+            focusing_time = 0;
+            focus = std::nullopt;
+        }
     }
 }

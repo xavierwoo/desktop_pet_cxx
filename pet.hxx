@@ -7,22 +7,34 @@
 
 #include "raylib.h"
 #include <array>
+#include <random>
 #include "eye.hxx"
 
 class Eye;
 
 class Pet {
+
+    enum class EyeState {
+        STARING, BLINKING
+    };
+
     Vector2 body_position;
     float body_radius;
 
     bool showing_window_caption;
 
+    EyeState eye_state{EyeState::BLINKING};
     std::array<Eye, 2> eyes;
+    float eye_stare_timer{0};
+    float eye_blink_timer{0};
+    std::mt19937 rng{std::random_device{}()};
 
     void toggle_pass_through();
 
     auto process_mouse_left_queue() -> int;
     auto process_mouse_moved_queue() -> int;
+
+    void eyes_update();
 
 public:
     Pet();

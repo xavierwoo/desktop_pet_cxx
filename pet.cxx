@@ -32,9 +32,8 @@ Pet::Pet() :
 }
 
 void Pet::update() {
-    for (auto& eye : eyes) {
-        eye.update(body_position);
-    }
+
+    eyes_update();
 
     toggle_pass_through();
 
@@ -92,4 +91,32 @@ auto Pet::process_mouse_moved_queue()-> int {
         eye.set_focus(mouse_pos);
     }
     return 1;
+}
+
+void Pet::eyes_update(){
+    float eye_radius_y = Eye::EYE_RADIUS;
+    switch (eye_state) {
+        case EyeState::STARING:
+            if (eye_stare_timer > 0.0f) {
+                eye_stare_timer -= GetFrameTime();
+            } else {
+                eye_state = EyeState::BLINKING;
+                eye_blink_timer = 0.0f;
+            }
+            break;
+        case EyeState::BLINKING:
+            if (eye_blink_timer < PI) {
+                eye_blink_timer += GetFrameTime() * 20.0f;
+                const float factor = std::clamp(std::sinf(eye_blink_timer), 0.0f, 1.0f);
+                eye_radius_y = Eye::EYE_RADIUS * (1.0f - factor);
+            } else {
+                eye_state = EyeState::STARING;
+                std::uniform_real_distribution<float> dis(0.0f, 10.0f);
+                eye_stare_timer = dis(rng);
+            }
+            break;
+    }
+    for (auto& eye : eyes) {
+        eye.update(body_position, eye_radius_y);
+    }
 }
