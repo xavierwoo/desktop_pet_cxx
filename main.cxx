@@ -12,6 +12,7 @@ static void init() {
     );
 
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Desktop Pet");
+    SetExitKey(-1);
     SetTraceLogLevel(LOG_WARNING);
     SetTargetFPS(30);
 }
@@ -29,7 +30,7 @@ int main() {
         BeginDrawing();
             ClearBackground(BLANK);
             pet.draw();
-            DrawFPS(10, 10);
+            // DrawFPS(10, 10);
         EndDrawing();
     }
 

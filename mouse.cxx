@@ -7,13 +7,13 @@
 
 constexpr float MOUSE_WIDTH = 15.0f;
 constexpr float MOUSE_HEIGHT = 20.0f;
-constexpr float BUTTON_WIDTH = 5.0f;
-constexpr float BUTTON_HEIGHT = 5.0f;
+constexpr float BUTTON_WIDTH = 7.0f;
+constexpr float BUTTON_HEIGHT = 7.0f;
 
-constexpr float LEFT_BUTTON_OFFSET_X = 8.0f;
-constexpr float LEFT_BUTTON_OFFSET_Y = 14.0f;
-constexpr float RIGHT_BUTTON_OFFSET_X = 2.0f;
-constexpr float RIGHT_BUTTON_OFFSET_Y = 14.0f;
+constexpr float LEFT_BUTTON_OFFSET_X = 7.0f;
+constexpr float LEFT_BUTTON_OFFSET_Y = 12.0f;
+constexpr float RIGHT_BUTTON_OFFSET_X = 1.0f;
+constexpr float RIGHT_BUTTON_OFFSET_Y = 12.0f;
 
 Mouse::Mouse(const Vector2 pb) :
     position_base(pb),
@@ -47,13 +47,13 @@ void Mouse::update() {
 
 void Mouse::draw() const {
     DrawRectangleRounded(mouse_rect, 0.8, 4, WHITE);
-    DrawRectangleRoundedLines(mouse_rect, 0.8, 4, GRAY);
+    DrawRectangleRoundedLinesEx(mouse_rect, 0.8, 4, 3, GRAY);
 
     if (pressing_left) {
-        DrawRectangleRec(left_button_rect, GRAY);
+        DrawRectangleRounded(left_button_rect, 0.8, 4, GRAY);
     }
     if (pressing_right) {
-        DrawRectangleRec(right_button_rect, GRAY);
+        DrawRectangleRounded(right_button_rect, 0.8, 4, GRAY);
     }
 }
 

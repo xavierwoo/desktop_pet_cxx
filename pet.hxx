@@ -11,8 +11,7 @@
 #include "eye.hxx"
 #include "limb.hxx"
 #include "mouse.hxx"
-
-class Eye;
+#include "keyboard.hxx"
 
 class Pet {
 
@@ -34,6 +33,7 @@ class Pet {
     std::array<Limb, 4> limbs;
 
     Mouse mouse;
+    Keyboard keyboard;
 
     void toggle_pass_through();
 
