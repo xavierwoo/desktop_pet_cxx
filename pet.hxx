@@ -47,6 +47,10 @@ class Pet {
 
     void eyes_update();
     void limbs_update();
+
+    void calculate_mouse_target(Vector2);
+
+    auto get_nearest_paw(Vector2) const -> int;
 public:
     Pet();
     ~Pet() = default;

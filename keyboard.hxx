@@ -23,10 +23,11 @@ public:
     void update();
     void draw() const;
 
-    void press_key(uint16_t);
-    void release_key(uint16_t);
+    void press_key(uint16_t, int);
+    auto release_key(uint16_t) -> int;
 
-    auto get_key_center(uint16_t) const -> Vector2;
+    [[nodiscard]] auto get_key_center(uint16_t) const -> Vector2;
+    [[nodiscard]] bool is_key_pressed(uint16_t) const;
 };
 
 

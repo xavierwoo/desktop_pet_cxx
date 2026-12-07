@@ -42,8 +42,8 @@ Pet::Pet() :
         Eye({.x = 17.0f, .y = 0.0f})
     }),
     limbs({
-        Limb({.x = -40.0f, .y = -20.0f}, {.x = -60.0f, .y = 71.0f}, -1.0f),
-        Limb({.x = 40.0f, .y = -20.0f}, {.x = 60.0f, .y = 71.0f}, 1.0f),
+        Limb({.x = -40.0f, .y = -20.0f}, {.x = -60.0f, .y = 75.0f}, -1.0f),
+        Limb({.x = 40.0f, .y = -20.0f}, {.x = 60.0f, .y = 75.0f}, 1.0f),
         Limb({.x = 25.0f, .y = 30.0f}, {.x = 30.0f, .y = 70.0f}, 1.0f),
         Limb({.x = -25.0f, .y = 30.0f}, {.x = -30.0f, .y = 70.0f}, -1.0f),
     }),
@@ -146,18 +146,22 @@ auto Pet::process_mouse_moved_queue()-> int {
     }
 
     const Vector2 virtual_mouse_pos = mouse.get_position();
-    limbs[0].set_mouse_target(virtual_mouse_pos);
 
+    if (limbs[0].has_key_target()) {limbs[0].clear_key_target();}
+    limbs[0].set_mouse_target(virtual_mouse_pos);
+    calculate_mouse_target(real_mouse_pos);
+
+    return 1;
+}
+
+void Pet::calculate_mouse_target(const Vector2 real_mouse_pos) {
     const float screen_w_half = static_cast<float>(GetMonitorWidth(0)) / 2.0f;
     const float screen_h_half = static_cast<float>(GetMonitorHeight(0)) / 2.0f;
-
     const Vector2 virtual_mouse_offset = {
         .x = real_mouse_pos.x / screen_w_half * 20.0f,
         .y = real_mouse_pos.y / screen_h_half * 20.0f
     };
-
     mouse.set_target(virtual_mouse_offset);
-    return 1;
 }
 
 auto Pet::process_key_pressed_queue() -> int {
@@ -169,14 +173,17 @@ auto Pet::process_key_pressed_queue() -> int {
         key_pressed_queue.pop();
     }
 
-    keyboard.press_key(key_code);
+    if (keyboard.is_key_pressed(key_code)) {return 1;}
+
     const Vector2 key_center = keyboard.get_key_center(key_code);
+
+    const int paw = get_nearest_paw(key_center);
+    if (paw == -1) {return 0;}
+    limbs[paw].set_key_target(key_center);
+    keyboard.press_key(key_code, paw);
     for (auto& eye : eyes) {
         eye.set_focus(key_center);
     }
-
-    limbs[1].set_key_target(key_center);
-
     return 1;
 }
 
@@ -189,8 +196,8 @@ void Pet::process_key_released_queue() {
         key_released_queue.pop();
     }
 
-    keyboard.release_key(key_code);
-    limbs[1].clear_key_target();
+    const int paw = keyboard.release_key(key_code);
+    limbs[paw].clear_key_target();
 }
 
 void Pet::eyes_update(){
@@ -225,4 +232,20 @@ void Pet::limbs_update() {
     for (auto& limb : limbs) {
         limb.update(body_position);
     }
+}
+
+auto Pet::get_nearest_paw(const Vector2 target) const -> int {
+    float min_distance = std::numeric_limits<float>::max();
+    int nearest_paw = -1;
+    for (int i = 0; i < limbs.size(); ++i) {
+        if (limbs[i].is_busy()) {continue;}
+        const Vector2 paw_position = limbs[i].get_paw_position();
+        const float distance = Vector2Distance(paw_position, target) + static_cast<float>(i / 2) * 100;
+        if (distance < min_distance) {
+            min_distance = distance;
+            nearest_paw = i;
+            if (nearest_paw >= 1) {return nearest_paw;}
+        }
+    }
+    return nearest_paw;
 }

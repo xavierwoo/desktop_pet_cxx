@@ -97,18 +97,25 @@ void Keyboard::draw() const {
     }
 }
 
-void Keyboard::press_key(const uint16_t key_code) {
+void Keyboard::press_key(const uint16_t key_code, const int paw_id) {
     if (! keyboard_map.contains(key_code)) {return;}
-    pressed_keys[key_code] = 0;
+    pressed_keys[key_code] = paw_id;
 }
 
-void Keyboard::release_key(const uint16_t key_code) {
-    pressed_keys.erase(key_code);
+auto Keyboard::release_key(const uint16_t key_code) -> int {
+    const auto it = pressed_keys.find(key_code);
+    const int paw_id = it->second;
+    pressed_keys.erase(it);
+    return paw_id;
 }
 
 auto Keyboard::get_key_center(const uint16_t key_code) const  -> Vector2{
     const auto it = keyboard_map.find(key_code);
     assert(it != keyboard_map.end());
-    const auto rectangle = it->second;
-    return {.x = rectangle.x + rectangle.width / 2.0f, .y = rectangle.y + rectangle.height / 2.0f};
+    const auto [x, y, width, height] = it->second;
+    return {.x = x + width / 2.0f, .y = y + height / 2.0f};
+}
+
+bool Keyboard::is_key_pressed(const uint16_t key_code) const {
+    return pressed_keys.contains(key_code);
 }
