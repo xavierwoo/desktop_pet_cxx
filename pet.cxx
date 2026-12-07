@@ -8,7 +8,6 @@
 #include <mutex>
 #include <queue>
 #include <print>
-
 #include "raymath.h"
 
 using std::print;
@@ -24,6 +23,12 @@ extern std::atomic<bool> mouse_right_released;
 
 extern std::queue<Vector2> mouse_moved_queue;
 extern std::mutex mouse_moved_queue_mutex;
+
+extern std::queue<uint16_t> key_pressed_queue;
+extern std::mutex key_pressed_queue_mutex;
+
+extern std::queue<uint16_t> key_released_queue;
+extern std::mutex key_released_queue_mutex;
 
 Pet::Pet() :
     body_position({
@@ -62,6 +67,8 @@ void Pet::update() {
     process_mouse_left_released_quest();
     process_count += process_mouse_right_quest();
     process_mouse_right_released_quest();
+    process_count += process_key_pressed_queue();
+    process_key_released_queue();
 
     if (process_count == 0) {
         SetTargetFPS(30);
@@ -150,8 +157,35 @@ auto Pet::process_mouse_moved_queue()-> int {
     };
 
     mouse.set_target(virtual_mouse_offset);
-
     return 1;
+}
+
+auto Pet::process_key_pressed_queue() -> int {
+    uint16_t key_code;
+    {
+        std::lock_guard lock(key_pressed_queue_mutex);
+        if (key_pressed_queue.empty()) {return 0;}
+        key_code = key_pressed_queue.front();
+        key_pressed_queue.pop();
+    }
+
+    keyboard.press_key(key_code);
+
+    print("press key {}, press_queue_size {}\n", key_code, key_pressed_queue.size());
+    return 1;
+}
+
+void Pet::process_key_released_queue() {
+    uint16_t key_code;
+    {
+        std::lock_guard lock(key_released_queue_mutex);
+        if (key_released_queue.empty()) {return;}
+        key_code = key_released_queue.front();
+        key_released_queue.pop();
+    }
+
+    print("release key {}, release_queue_size {}\n", key_code, key_released_queue.size());
+    keyboard.release_key(key_code);
 }
 
 void Pet::eyes_update(){

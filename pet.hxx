@@ -42,6 +42,8 @@ class Pet {
     auto process_mouse_right_quest() -> int;
     void process_mouse_right_released_quest();
     auto process_mouse_moved_queue() -> int;
+    auto process_key_pressed_queue() -> int;
+    void process_key_released_queue();
 
     void eyes_update();
     void limbs_update();

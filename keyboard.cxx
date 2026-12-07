@@ -47,7 +47,7 @@ Keyboard::Keyboard(const Vector2 pb) :
             .width = KEY_WIDTH, .height = KEY_HEIGHT}},
         {VC_BACK_SLASH, {.x = pb.x + MARGIN_LEFT + 1 * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 4 * (KEY_HEIGHT + 1),
             .width = KEY_WIDTH, .height = KEY_HEIGHT}},
-        {VC_QUOTE, {.x = pb.x + MARGIN_LEFT + 0 * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 4 * (KEY_HEIGHT + 1),
+        {VC_BACKQUOTE, {.x = pb.x + MARGIN_LEFT + 0 * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 4 * (KEY_HEIGHT + 1),
             .width = KEY_WIDTH, .height = KEY_HEIGHT}},
 
         //second row
@@ -90,7 +90,20 @@ void Keyboard::draw() const {
     DrawRectangleRounded(keyboard_base_rect, 0.2, 4,WHITE);
     DrawRectangleRoundedLinesEx(keyboard_base_rect, 0.2, 4, 3.0f, GRAY);
 
-    for (auto const rect: keyboard_map | std::views::values) {
-        DrawRectangleRounded(rect, 0.2, 4, LIGHTGRAY);
+    for (auto const [key_code, rect]: keyboard_map ) {
+        if (pressed_keys.contains(key_code)) {
+            DrawRectangleRounded(rect, 0.2, 4, DARKGRAY);
+        } else {
+            DrawRectangleRounded(rect, 0.2, 4, LIGHTGRAY);
+        }
     }
+}
+
+void Keyboard::press_key(const uint16_t key_code) {
+    if (! keyboard_map.contains(key_code)) {return;}
+    pressed_keys[key_code] = 0;
+}
+
+void Keyboard::release_key(const uint16_t key_code) {
+    pressed_keys.erase(key_code);
 }

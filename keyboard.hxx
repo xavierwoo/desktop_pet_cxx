@@ -14,6 +14,7 @@ class Keyboard {
     Rectangle keyboard_base_rect;
 
     std::unordered_map<uint16_t, Rectangle> keyboard_map;
+    std::unordered_map<uint16_t, int> pressed_keys;
 
 public:
     Keyboard(Vector2);
@@ -21,6 +22,9 @@ public:
 
     void update();
     void draw() const;
+
+    void press_key(uint16_t);
+    void release_key(uint16_t);
 };
 
 
