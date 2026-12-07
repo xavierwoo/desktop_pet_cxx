@@ -6,10 +6,14 @@
 #define DESKTOP_PET_CXX_KEYBOARD_HXX
 
 #include "raylib.h"
+#include <unordered_map>
+#include <string>
 
 class Keyboard {
 
     Rectangle keyboard_base_rect;
+
+    std::unordered_map<uint16_t, Rectangle> keyboard_map;
 
 public:
     Keyboard(Vector2);
