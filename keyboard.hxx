@@ -28,6 +28,7 @@ public:
 
     [[nodiscard]] auto get_key_center(uint16_t) const -> Vector2;
     [[nodiscard]] bool is_key_pressed(uint16_t) const;
+    [[nodiscard]] bool has_key(const uint16_t key_code) const {return keyboard_map.contains(key_code);}
 };
 
 

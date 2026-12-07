@@ -172,6 +172,7 @@ auto Pet::process_key_pressed_queue() -> int {
         key_code = key_pressed_queue.front();
         key_pressed_queue.pop();
     }
+   if (! keyboard.has_key(key_code)) {return 0;}
 
     if (keyboard.is_key_pressed(key_code)) {return 1;}
 
@@ -196,8 +197,9 @@ void Pet::process_key_released_queue() {
         key_released_queue.pop();
     }
 
+    if (! keyboard.has_key(key_code)) {return;}
     const int paw = keyboard.release_key(key_code);
-    limbs[paw].clear_key_target();
+    if (paw >= 0){limbs[paw].clear_key_target();}
 }
 
 void Pet::eyes_update(){

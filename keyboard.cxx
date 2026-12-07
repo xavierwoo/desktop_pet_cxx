@@ -76,7 +76,75 @@ Keyboard::Keyboard(const Vector2 pb) :
         {VC_CLOSE_BRACKET, {.x = pb.x + MARGIN_LEFT + 1 + 1.5f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 3 * (KEY_HEIGHT + 1),
              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
         {VC_BACKSPACE, {.x = pb.x + MARGIN_LEFT + 0 * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 3 * (KEY_HEIGHT + 1),
-                     .width = KEY_WIDTH * 1.5f + 1, .height = KEY_HEIGHT}},
+             .width = KEY_WIDTH * 1.5f + 1, .height = KEY_HEIGHT}},
+
+        // third row
+        {VC_CONTROL_L, {.x = pb.x + MARGIN_LEFT +  KEY_WIDTH * 2.2f + 1.0f + 11.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH * 1.9f + 1.0f, .height = KEY_HEIGHT}},
+        {VC_A, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 2.2f + 1.0f + 10.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_S, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 2.2f + 1.0f + 9.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_D, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 2.2f + 1.0f + 8.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_F, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 2.2f + 1.0f + 7.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_G, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 2.2f + 1.0f + 6.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_H, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 2.2f + 1.0f + 5.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_J, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 2.2f + 1.0f + 4.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_K, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 2.2f + 1.0f + 3.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_L, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 2.2f + 1.0f + 2.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_SEMICOLON, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 2.2f + 1.0f + 1.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_QUOTE, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 2.2f + 1.0f + 0.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_ENTER, {.x = pb.x + MARGIN_LEFT, .y = pb.y + MARGIN_TOP + 2 * (KEY_HEIGHT + 1),
+              .width = KEY_WIDTH * 2.2f, .height = KEY_HEIGHT}},
+
+        // fourth row
+        {VC_SHIFT_L, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 3.0f + 2.0f + 10.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH * 2.0f + 2.0f, .height = KEY_HEIGHT}},
+        {VC_Z, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 3.0f + 2.0f + 9.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_X, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 3.0f + 2.0f + 8.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_C, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 3.0f + 2.0f + 7.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_V, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 3.0f + 2.0f + 6.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_B, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 3.0f + 2.0f + 5.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_N, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 3.0f + 2.0f + 4.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_M, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 3.0f + 2.0f + 3.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_COMMA, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 3.0f + 2.0f + 2.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_PERIOD, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 3.0f + 2.0f + 1.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_SLASH, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH * 3.0f + 2.0f , .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_SHIFT_R, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH + 1.0f, .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH * 2.0, .height = KEY_HEIGHT}},
+        {65536, {.x = pb.x + MARGIN_LEFT, .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+
+        // fifth row
+        {VC_ALT_L, {.x = pb.x + MARGIN_LEFT + 1 + 12.5f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP,
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
+        {VC_META_L, {.x = pb.x + MARGIN_LEFT + 1 + 11.0f * (KEY_WIDTH + 1), .y = pb.y + MARGIN_TOP,
+               .width = KEY_WIDTH * 1.5f, .height = KEY_HEIGHT}},
+        {VC_SPACE, {.x = pb.x + MARGIN_LEFT + 1 + 5.0f * KEY_WIDTH + 1, .y = pb.y + MARGIN_TOP,
+               .width = KEY_WIDTH * 7.0f + 1.0f, .height = KEY_HEIGHT}},
+        {VC_META_R, {.x = pb.x + MARGIN_LEFT + 3.5f * KEY_WIDTH + 1, .y = pb.y + MARGIN_TOP,
+               .width = KEY_WIDTH * 1.5f, .height = KEY_HEIGHT}},
+        {VC_ALT_R, {.x = pb.x + MARGIN_LEFT + 2.5f * KEY_WIDTH, .y = pb.y + MARGIN_TOP,
+               .width = KEY_WIDTH, .height = KEY_HEIGHT}},
     })
 {}
 
@@ -103,15 +171,15 @@ void Keyboard::press_key(const uint16_t key_code, const int paw_id) {
 }
 
 auto Keyboard::release_key(const uint16_t key_code) -> int {
-    const auto it = pressed_keys.find(key_code);
+    auto it = pressed_keys.find(key_code);
+    if (it == pressed_keys.end()) {return -1;}
     const int paw_id = it->second;
     pressed_keys.erase(it);
     return paw_id;
 }
 
 auto Keyboard::get_key_center(const uint16_t key_code) const  -> Vector2{
-    const auto it = keyboard_map.find(key_code);
-    assert(it != keyboard_map.end());
+    auto it = keyboard_map.find(key_code);
     const auto [x, y, width, height] = it->second;
     return {.x = x + width / 2.0f, .y = y + height / 2.0f};
 }
