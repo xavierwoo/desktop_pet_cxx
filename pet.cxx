@@ -42,10 +42,10 @@ Pet::Pet() :
         Eye({.x = 17.0f, .y = 0.0f})
     }),
     limbs({
-        Limb({.x = -40.0f, .y = -20.0f}, {.x = -60.0f, .y = 50.0f}, -1.0f),
-        Limb({.x = 40.0f, .y = -20.0f}, {.x = 60.0f, .y = 50.0f}, 1.0f),
-        Limb({.x = -25.0f, .y = 30.0f}, {.x = -30.0f, .y = 70.0f}, -1.0f),
+        Limb({.x = -40.0f, .y = -20.0f}, {.x = -60.0f, .y = 71.0f}, -1.0f),
+        Limb({.x = 40.0f, .y = -20.0f}, {.x = 60.0f, .y = 71.0f}, 1.0f),
         Limb({.x = 25.0f, .y = 30.0f}, {.x = 30.0f, .y = 70.0f}, 1.0f),
+        Limb({.x = -25.0f, .y = 30.0f}, {.x = -30.0f, .y = 70.0f}, -1.0f),
     }),
     mouse({body_position.x - 120.0f, body_position.y + 80.0f}),
     keyboard({body_position.x - 50.0f, body_position.y + 80.0f})
@@ -108,7 +108,7 @@ void Pet::toggle_pass_through() {
 auto Pet::process_mouse_left_quest() -> int {
     if (mouse_left_pressed == false) {return 0;}
     mouse_left_pressed.store(false);
-    limbs[0].set_is_pressing(true);
+    limbs[0].set_is_pressing_mouse(true);
     mouse.press_left();
     return 1;
 }
@@ -117,14 +117,14 @@ void Pet::process_mouse_left_released_quest() {
     if (mouse_left_released == true) {
         mouse_left_released.store(false);
         mouse.release_left();
-        limbs[0].set_is_pressing(false);
+        limbs[0].set_is_pressing_mouse(false);
     }
 }
 
 auto Pet::process_mouse_right_quest() -> int {
     if (mouse_right_pressed == false) {return 0;}
     mouse_right_pressed.store(false);
-    limbs[0].set_is_pressing(true);
+    limbs[0].set_is_pressing_mouse(true);
     mouse.press_right();
     return 1;
 }
@@ -133,7 +133,7 @@ void Pet::process_mouse_right_released_quest() {
     if (mouse_right_released == true) {
         mouse_right_released.store(false);
         mouse.release_right();
-        limbs[0].set_is_pressing(false);
+        limbs[0].set_is_pressing_mouse(false);
     }
 }
 auto Pet::process_mouse_moved_queue()-> int {
@@ -170,8 +170,13 @@ auto Pet::process_key_pressed_queue() -> int {
     }
 
     keyboard.press_key(key_code);
+    const Vector2 key_center = keyboard.get_key_center(key_code);
+    for (auto& eye : eyes) {
+        eye.set_focus(key_center);
+    }
 
-    print("press key {}, press_queue_size {}\n", key_code, key_pressed_queue.size());
+    limbs[1].set_key_target(key_center);
+
     return 1;
 }
 
@@ -184,8 +189,8 @@ void Pet::process_key_released_queue() {
         key_released_queue.pop();
     }
 
-    print("release key {}, release_queue_size {}\n", key_code, key_released_queue.size());
     keyboard.release_key(key_code);
+    limbs[1].clear_key_target();
 }
 
 void Pet::eyes_update(){

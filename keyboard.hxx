@@ -25,6 +25,8 @@ public:
 
     void press_key(uint16_t);
     void release_key(uint16_t);
+
+    auto get_key_center(uint16_t) const -> Vector2;
 };
 
 

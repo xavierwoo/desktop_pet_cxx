@@ -3,10 +3,8 @@
 //
 
 #include "keyboard.hxx"
-
-#include <ranges>
-
 #include "uiohook.h"
+#include <cassert>
 
 constexpr float KEY_WIDTH = 8.0f;
 constexpr float KEY_HEIGHT = 8.0f;
@@ -106,4 +104,11 @@ void Keyboard::press_key(const uint16_t key_code) {
 
 void Keyboard::release_key(const uint16_t key_code) {
     pressed_keys.erase(key_code);
+}
+
+auto Keyboard::get_key_center(const uint16_t key_code) const  -> Vector2{
+    const auto it = keyboard_map.find(key_code);
+    assert(it != keyboard_map.end());
+    const auto rectangle = it->second;
+    return {.x = rectangle.x + rectangle.width / 2.0f, .y = rectangle.y + rectangle.height / 2.0f};
 }

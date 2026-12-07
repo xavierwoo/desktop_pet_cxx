@@ -3,6 +3,9 @@
 //
 
 #include "limb.hxx"
+
+#include <assert.h>
+
 #include "raymath.h"
 #include <cmath>
 #include <print>
@@ -35,19 +38,32 @@ void Limb::calculate_elbow() {
 }
 
 void Limb::set_mouse_target(const Vector2 t) {
+    assert(!key_target.has_value());
     mouse_target = t;
 }
 
 void Limb::paw_update(const Vector2 body_position) {
     const Vector2 paw_idle_pos = Vector2Add(body_position, paw_base);
     const Vector2 current_paw = Vector2Add(paw_idle_pos, paw_offset);
-    const Vector2 movement = mouse_target.has_value() ?
-        calc_paw_movement(current_paw, *mouse_target) :
-        calc_paw_movement(current_paw, paw_idle_pos);
+    Vector2 movement;
+    assert(!(mouse_target.has_value() && key_target.has_value())); // There must be only one target
+    if (mouse_target.has_value()) {
+        movement = calc_paw_movement(current_paw, *mouse_target);
+    }else if (key_target.has_value()) {
+        movement = calc_paw_movement(current_paw, *key_target);
+    }else {
+        movement = calc_paw_movement(current_paw, paw_idle_pos);
+    }
+
     paw_offset = Vector2Add(paw_offset, movement);
     points[2] = Vector2Add(paw_idle_pos, paw_offset);
 
-    if (movement.x == 0.0f && movement.y == 0.0f && ! is_pressing) {
+    mouse_idle_update(movement);
+}
+
+void Limb::mouse_idle_update(const Vector2 movement) {
+    if (! mouse_target.has_value()) {return;}
+    if (movement.x == 0.0f && movement.y == 0.0f && ! is_pressing_mouse) {
         mouse_idle_timer += GetFrameTime();
     }else {
         mouse_idle_timer = 0.0f;
@@ -65,4 +81,13 @@ auto Limb::calc_paw_movement(const Vector2 curr, const Vector2 tar) -> Vector2 {
         return Vector2Scale(direction, GetFrameTime() * LIMB_MOVING_SPEED * distance);
     }
     return Vector2Zero();
+}
+
+void Limb::set_key_target(const Vector2 t) {
+    assert(!mouse_target.has_value());
+    key_target = t;
+}
+
+void Limb::clear_key_target() {
+    key_target = std::nullopt;
 }

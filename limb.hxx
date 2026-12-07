@@ -16,16 +16,17 @@ class Limb {
     Vector2 points[3]{};
 
     std::optional<Vector2> mouse_target{std::nullopt};
+    std::optional<Vector2> key_target{std::nullopt};
     float mouse_idle_timer{0.0f};
     Vector2 paw_offset{};
 
-    bool is_pressing{false};
+    bool is_pressing_mouse{false};
 
     void calculate_elbow();
 
     void paw_update(Vector2);
     static auto calc_paw_movement(Vector2, Vector2) -> Vector2;
-
+    void mouse_idle_update(Vector2);
 public:
     Limb(Vector2, Vector2, float);
     ~Limb() = default;
@@ -34,9 +35,11 @@ public:
     void draw() const;
 
     void set_mouse_target(Vector2);
+    void set_key_target(Vector2);
+    void clear_key_target();
 
     [[nodiscard]] auto get_paw_position() const -> Vector2 {return points[2];}
-    void set_is_pressing(const bool value){is_pressing = value;};
+    void set_is_pressing_mouse(const bool value){is_pressing_mouse = value;};
 };
 
 
