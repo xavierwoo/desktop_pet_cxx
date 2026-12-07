@@ -12,29 +12,34 @@
 using std::print;
 
 constexpr float LIMB_MOVING_SPEED = 20.0f;
+constexpr float FINGER_LENGTH = 10.0f;
 
 Limb::Limb(const Vector2 body, const Vector2 paw, const float bd):
     anker_base(body), paw_base(paw), bend_direction(bd)
 {}
 
 void Limb::update(const Vector2 body_position) {
-    points[0] = Vector2Add(body_position, anker_base);
+    arm_points[0] = Vector2Add(body_position, anker_base);
     paw_update(body_position);
     calculate_elbow();
-
+    calculate_finger_points();
 }
 
 void Limb::draw() const {
-    DrawSplineBezierQuadratic(points, 3, 5.0f, BLACK);
+    DrawSplineBezierQuadratic(arm_points, 3, 5.0f, BLACK);
+
+    for (const Vector2 finger : finger_points) {
+        DrawLineEx(arm_points[2], finger, 2.0f, BLACK);
+    }
 }
 
 void Limb::calculate_elbow() {
-    const auto [x, y] = Vector2Subtract(points[0], points[2]);
+    const auto [x, y] = Vector2Subtract(arm_points[0], arm_points[2]);
     const Vector2 perpendicular = Vector2Normalize({.x = -y, .y = x});
-    const Vector2 mid = Vector2Scale(Vector2Add(points[0], points[2]), 0.5f);
-    const float distance = bend_direction * std::fabsf(points[2].x - points[0].x);
+    const Vector2 mid = Vector2Scale(Vector2Add(arm_points[0], arm_points[2]), 0.5f);
+    const float distance = bend_direction * std::fabsf(arm_points[2].x - arm_points[0].x);
 
-    points[1] = Vector2Add(mid, Vector2Scale(perpendicular, distance));
+    arm_points[1] = Vector2Add(mid, Vector2Scale(perpendicular, distance));
 }
 
 void Limb::set_mouse_target(const Vector2 t) {
@@ -56,7 +61,7 @@ void Limb::paw_update(const Vector2 body_position) {
     }
 
     paw_offset = Vector2Add(paw_offset, movement);
-    points[2] = Vector2Add(paw_idle_pos, paw_offset);
+    arm_points[2] = Vector2Add(paw_idle_pos, paw_offset);
 
     mouse_idle_update(movement);
 }
@@ -90,4 +95,14 @@ void Limb::set_key_target(const Vector2 t) {
 
 void Limb::clear_key_target() {
     key_target = std::nullopt;
+}
+
+void Limb::calculate_finger_points() {
+    const Vector2 direction1 = Vector2Normalize(Vector2Subtract(arm_points[2], arm_points[1]));
+    const Vector2 direction2 = Vector2Rotate(direction1, PI/5.0f);
+    const Vector2 direction3 = Vector2Rotate(direction1, -PI/5.0f);
+
+    finger_points[0] = Vector2Add(arm_points[2], Vector2Scale(direction1, FINGER_LENGTH));
+    finger_points[1] = Vector2Add(arm_points[2], Vector2Scale(direction2, FINGER_LENGTH));
+    finger_points[2] = Vector2Add(arm_points[2], Vector2Scale(direction3, FINGER_LENGTH));
 }

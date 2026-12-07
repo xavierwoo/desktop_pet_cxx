@@ -58,7 +58,7 @@ void Mouse::draw() const {
 }
 
 auto Mouse::get_position() const -> Vector2 {
-    return {mouse_rect.x + MOUSE_WIDTH / 2.0f , mouse_rect.y + MOUSE_HEIGHT / 2.0f};
+    return {mouse_rect.x + MOUSE_WIDTH / 2.0f , mouse_rect.y };
 }
 
 void Mouse::set_target(const Vector2 offset) {

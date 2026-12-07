@@ -178,10 +178,10 @@ auto Keyboard::release_key(const uint16_t key_code) -> int {
     return paw_id;
 }
 
-auto Keyboard::get_key_center(const uint16_t key_code) const  -> Vector2{
+auto Keyboard::get_key_position(const uint16_t key_code) const  -> Vector2{
     auto it = keyboard_map.find(key_code);
     const auto [x, y, width, height] = it->second;
-    return {.x = x + width / 2.0f, .y = y + height / 2.0f};
+    return {.x = x + width / 2.0f, .y = y};
 }
 
 bool Keyboard::is_key_pressed(const uint16_t key_code) const {

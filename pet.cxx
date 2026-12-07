@@ -32,7 +32,7 @@ extern std::mutex key_released_queue_mutex;
 
 Pet::Pet() :
     body_position({
-            .x = static_cast<float>(WINDOW_WIDTH) / 2.0f,
+            .x = static_cast<float>(WINDOW_WIDTH) / 2.0f + 50.0f,
             .y = static_cast<float>(WINDOW_HEIGHT) / 3.0f
         }),
     body_radius(50.0f),
@@ -47,8 +47,8 @@ Pet::Pet() :
         Limb({.x = 25.0f, .y = 30.0f}, {.x = 30.0f, .y = 70.0f}, 1.0f),
         Limb({.x = -25.0f, .y = 30.0f}, {.x = -30.0f, .y = 70.0f}, -1.0f),
     }),
-    mouse({body_position.x - 120.0f, body_position.y + 80.0f}),
-    keyboard({body_position.x - 50.0f, body_position.y + 80.0f})
+    mouse({body_position.x - 140.0f, body_position.y + 80.0f}),
+    keyboard({body_position.x - 70.0f, body_position.y + 80.0f})
 {
 }
 
@@ -176,7 +176,7 @@ auto Pet::process_key_pressed_queue() -> int {
 
     if (keyboard.is_key_pressed(key_code)) {return 1;}
 
-    const Vector2 key_center = keyboard.get_key_center(key_code);
+    const Vector2 key_center = keyboard.get_key_position(key_code);
 
     const int paw = get_nearest_paw(key_center);
     if (paw == -1) {return 0;}
@@ -242,7 +242,7 @@ auto Pet::get_nearest_paw(const Vector2 target) const -> int {
     for (int i = 0; i < limbs.size(); ++i) {
         if (limbs[i].is_busy()) {continue;}
         const Vector2 paw_position = limbs[i].get_paw_position();
-        const float distance = Vector2Distance(paw_position, target) + static_cast<float>(i / 2) * 100;
+        const float distance = Vector2Distance(paw_position, target) + static_cast<float>(i / 2) * 80;
         if (distance < min_distance) {
             min_distance = distance;
             nearest_paw = i;
