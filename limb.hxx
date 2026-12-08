@@ -7,7 +7,6 @@
 
 #include <optional>
 #include <array>
-#include <utility>
 #include "raylib.h"
 
 class Limb {
@@ -16,7 +15,7 @@ class Limb {
     const float bend_direction;
 
     Vector2 arm_points[3]{};
-    std::array<Vector2, 3> finger_points;
+    std::array<Vector2, 3> finger_points{};
 
     std::optional<Vector2> mouse_target{std::nullopt};
     std::optional<Vector2> key_target{std::nullopt};

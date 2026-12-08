@@ -26,7 +26,7 @@ void Limb::update(const Vector2 body_position) {
 }
 
 void Limb::draw() const {
-    DrawSplineBezierQuadratic(arm_points, 3, 5.0f, BLACK);
+    DrawSplineBezierQuadratic(arm_points, 3, 4.0f, BLACK);
 
     for (const Vector2 finger : finger_points) {
         DrawLineEx(arm_points[2], finger, 2.0f, BLACK);
@@ -37,7 +37,7 @@ void Limb::calculate_elbow() {
     const auto [x, y] = Vector2Subtract(arm_points[0], arm_points[2]);
     const Vector2 perpendicular = Vector2Normalize({.x = -y, .y = x});
     const Vector2 mid = Vector2Scale(Vector2Add(arm_points[0], arm_points[2]), 0.5f);
-    const float distance = bend_direction * std::fabsf(arm_points[2].x - arm_points[0].x);
+    const float distance = bend_direction * std::clamp(std::fabsf(arm_points[2].x - arm_points[0].x), 0.0f, 50.0f);
 
     arm_points[1] = Vector2Add(mid, Vector2Scale(perpendicular, distance));
 }
