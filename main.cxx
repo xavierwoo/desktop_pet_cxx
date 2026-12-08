@@ -10,7 +10,7 @@ static void init() {
         FLAG_WINDOW_TOPMOST
     );
 
-    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Desktop Pet");
+    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "黑黑");
     SetExitKey(-1);
     SetTraceLogLevel(LOG_WARNING);
     SetTargetFPS(30);

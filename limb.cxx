@@ -27,9 +27,13 @@ void Limb::update(const Vector2 body_position) {
 }
 
 void Limb::draw() const {
-    DrawSplineBezierQuadratic(arm_points, 3, 4.0f, BLACK);
+    constexpr auto outline_color = Color{120, 120, 120, 120};
+
+    DrawSplineBezierQuadratic(arm_points, 3, 5.0f, outline_color);
+    DrawSplineBezierQuadratic(arm_points, 3, 3.0f, BLACK);
 
     for (const Vector2 finger : finger_points) {
+        DrawLineEx(arm_points[2], finger, 3.0f, outline_color);
         DrawLineEx(arm_points[2], finger, 2.0f, BLACK);
     }
 }
