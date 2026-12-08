@@ -12,12 +12,15 @@
 #include "limb.hxx"
 #include "mouse.hxx"
 #include "keyboard.hxx"
+#include "listener.hxx"
 
 class Pet {
 
     enum class EyeState {
         STARING, BLINKING
     };
+
+    Listener listener;
 
     Vector2 body_position;
     float body_radius;
@@ -37,12 +40,12 @@ class Pet {
 
     void toggle_pass_through();
 
-    auto process_mouse_left_quest() -> int;
-    void process_mouse_left_released_quest();
-    auto process_mouse_right_quest() -> int;
+    auto process_mouse_left_pressed_event() -> int;
+    void process_mouse_left_released_event();
+    auto process_mouse_right_pressed_event() -> int;
     void process_mouse_right_released_quest();
-    auto process_mouse_moved_queue() -> int;
-    auto process_key_pressed_queue() -> int;
+    auto process_mouse_moved_event() -> int;
+    auto process_key_pressed_event() -> int;
     void process_key_released_queue();
 
     void eyes_update();

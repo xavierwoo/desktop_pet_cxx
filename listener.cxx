@@ -4,64 +4,34 @@
 
 #include "listener.hxx"
 #include "uiohook.h"
-#include "raylib.h"
-#include "raymath.h"
 #include <atomic>
-#include <queue>
-#include <mutex>
+#include <utility>
+using std::atomic, std::optional, std::nullopt, std::pair;
 
-std::atomic<bool> mouse_left_pressed{false};
-std::atomic<bool> mouse_left_released{true};
-std::atomic<bool> mouse_right_pressed{false};
-std::atomic<bool> mouse_right_released{true};
+static atomic<bool> mouse_left_pressed{false};
+static atomic<bool> mouse_left_released{true};
 
-std::queue<Vector2> mouse_moved_queue;
-std::mutex mouse_moved_queue_mutex;
+static atomic<bool> mouse_right_pressed{false};
+static atomic<bool> mouse_right_released{true};
 
-std::queue<uint16_t> key_pressed_queue;
-std::mutex key_pressed_queue_mutex;
+static atomic<optional<MouseGlobalPosition>> mouse_global_position{nullopt};
 
-std::queue<uint16_t> key_released_queue;
-std::mutex key_released_queue_mutex;
-
-static auto mouse_global_to_local(const int x, const int y) -> Vector2 {
-    const Vector2 mouse_global_pos {
-        .x = static_cast<float>(x), .y = static_cast<float>(y)
-    };
-    const Vector2 window_pos = GetWindowPosition();
-    return Vector2Subtract(mouse_global_pos, window_pos);
-}
-
-static void push_mouse_moved_queue(const uiohook_event* event) {
-    const auto mouse_pos = mouse_global_to_local(event->data.mouse.x, event->data.mouse.y);
-    std::lock_guard lock(mouse_moved_queue_mutex);
-    mouse_moved_queue.push(mouse_pos);
-}
-
-static void push_key_queue(const uiohook_event* event, const bool is_pressed) {
-    const auto key_code = event->data.keyboard.keycode;
-    if (is_pressed) {
-        std::lock_guard lock(key_pressed_queue_mutex);
-        key_pressed_queue.push(key_code);
-    } else {
-        std::lock_guard lock(key_released_queue_mutex);
-        key_released_queue.push(key_code);
-    }
-}
+static atomic<optional<uint16_t>> key_pressed{nullopt};
+static atomic<optional<uint16_t>> key_released{nullopt};
 
 static void dispatch_proc(uiohook_event *event) {
     switch (event->type) {
         case EVENT_MOUSE_PRESSED:
+        case EVENT_MOUSE_DRAGGED:
             if (event->data.mouse.button == MOUSE_BUTTON1) {
                 mouse_left_pressed.store(true);
             } else if (event->data.mouse.button == MOUSE_BUTTON2) {
                 mouse_right_pressed.store(true);
             }
-            push_mouse_moved_queue(event);
-            break;
         case EVENT_MOUSE_WHEEL:
         case EVENT_MOUSE_MOVED:
-            push_mouse_moved_queue(event);
+            mouse_global_position.store(MouseGlobalPosition{
+                .x = event->data.mouse.x, .y = event->data.mouse.y});
             break;
         case EVENT_MOUSE_RELEASED:
             if (event->data.mouse.button == MOUSE_BUTTON1) {
@@ -70,19 +40,11 @@ static void dispatch_proc(uiohook_event *event) {
                 mouse_right_released.store(true);
             }
             break;
-        case EVENT_MOUSE_DRAGGED:
-            if (event->data.mouse.button == MOUSE_BUTTON1) {
-                mouse_left_pressed.store(true);
-            } else if (event->data.mouse.button == MOUSE_BUTTON2) {
-                mouse_right_pressed.store(true);
-            }
-            push_mouse_moved_queue(event);
-            break;
         case EVENT_KEY_PRESSED:
-            push_key_queue(event, true);
+            key_pressed.store(event->data.keyboard.keycode);
             break;
         case EVENT_KEY_RELEASED:
-            push_key_queue(event, false);
+            key_released.store(event->data.keyboard.keycode);
             break;
         default:
             break;
@@ -101,4 +63,32 @@ Listener::Listener() {
 Listener::~Listener() {
     hook_stop();
     listener_thread.join();
+}
+
+auto Listener::is_mouse_left_pressed() -> bool {
+    return mouse_left_pressed.exchange(false);
+}
+
+auto Listener::is_mouse_left_released() -> bool {
+    return mouse_left_released.exchange(false);
+}
+
+auto Listener::is_mouse_right_pressed() -> bool {
+    return mouse_right_pressed.exchange(false);
+}
+
+auto Listener::is_mouse_right_released() -> bool {
+    return mouse_right_released.exchange(false);
+}
+
+auto Listener::is_mouse_moved() -> optional<MouseGlobalPosition> {
+    return mouse_global_position.exchange(nullopt);
+}
+
+auto Listener::is_key_pressed() -> optional<uint16_t> {
+    return key_pressed.exchange(nullopt);
+}
+
+auto Listener::is_key_released() -> optional<uint16_t> {
+    return key_released.exchange(nullopt);
 }

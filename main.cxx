@@ -1,5 +1,4 @@
 #include "raylib.h"
-#include "listener.hxx"
 #include "pet.hxx"
 
 extern const int WINDOW_WIDTH = 400;
@@ -19,8 +18,6 @@ static void init() {
 
 
 int main() {
-    Listener listener;
-
     init();
     Pet pet;
 
