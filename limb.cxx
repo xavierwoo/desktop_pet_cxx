@@ -9,6 +9,7 @@
 #include "raymath.h"
 #include <cmath>
 #include <print>
+#include <algorithm>
 using std::print;
 
 constexpr float LIMB_MOVING_SPEED = 20.0f;

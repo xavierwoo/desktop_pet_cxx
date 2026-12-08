@@ -90,19 +90,31 @@ void Pet::draw() const {
 }
 
 void Pet::toggle_pass_through() {
-    if (mouse_left_released == false) {return;}
-    std::lock_guard lock(mouse_moved_queue_mutex);
-    if (mouse_moved_queue.empty()) {return;}
-    const Vector2 mouse_pos = mouse_moved_queue.front();
-    if (CheckCollisionPointCircle(mouse_pos, body_position, body_radius)) {
+
+    if (IsKeyPressed(KEY_W)) {
         if (showing_window_caption) {
             showing_window_caption = false;
             SetWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
-        } else {
+        }
+        else {
             showing_window_caption = true;
             ClearWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
         }
     }
+
+    //if (mouse_left_released == false) {return;}
+    //std::lock_guard lock(mouse_moved_queue_mutex);
+    //if (mouse_moved_queue.empty()) {return;}
+    //const Vector2 mouse_pos = mouse_moved_queue.front();
+    //if (CheckCollisionPointCircle(mouse_pos, body_position, body_radius)) {
+    //    if (showing_window_caption) {
+    //        showing_window_caption = false;
+    //        SetWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
+    //    } else {
+    //        showing_window_caption = true;
+    //        ClearWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
+    //    }
+    //}
 }
 
 auto Pet::process_mouse_left_quest() -> int {
