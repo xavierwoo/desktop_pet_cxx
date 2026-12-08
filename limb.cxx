@@ -1,5 +1,5 @@
 //
-// Created by 吴 歆韵 on 2026/12/6.
+// Created by Ksavero on 2026/12/6.
 //
 
 #include "limb.hxx"
