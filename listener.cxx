@@ -6,7 +6,11 @@
 #include "uiohook.h"
 #include <atomic>
 #include <utility>
+#include <queue>
+#include <mutex>
+
 using std::atomic, std::optional, std::nullopt, std::pair;
+using std::queue;
 
 static atomic<bool> mouse_left_pressed{false};
 static atomic<bool> mouse_left_released{true};
@@ -16,8 +20,24 @@ static atomic<bool> mouse_right_released{true};
 
 static atomic<optional<MouseGlobalPosition>> mouse_global_position{nullopt};
 
-static atomic<optional<uint16_t>> key_pressed{nullopt};
-static atomic<optional<uint16_t>> key_released{nullopt};
+// static atomic<optional<uint16_t>> key_pressed{nullopt};
+// static atomic<optional<uint16_t>> key_released{nullopt};
+
+static queue<uint16_t> key_pressed;
+static std::mutex key_pressed_mutex;
+
+static queue<uint16_t> key_released;
+static std::mutex key_released_mutex;
+
+static void push_key_pressed(const uint16_t keycode) {
+    std::lock_guard lock{key_pressed_mutex};
+    key_pressed.push(keycode);
+}
+
+static void push_key_released(const uint16_t keycode) {
+    std::lock_guard lock{key_released_mutex};
+    key_released.push(keycode);
+}
 
 static void dispatch_proc(uiohook_event *event) {
     switch (event->type) {
@@ -41,10 +61,10 @@ static void dispatch_proc(uiohook_event *event) {
             }
             break;
         case EVENT_KEY_PRESSED:
-            key_pressed.store(event->data.keyboard.keycode);
+            push_key_pressed(event->data.keyboard.keycode);
             break;
         case EVENT_KEY_RELEASED:
-            key_released.store(event->data.keyboard.keycode);
+            push_key_released(event->data.keyboard.keycode);
             break;
         default:
             break;
@@ -86,9 +106,23 @@ auto Listener::is_mouse_moved() -> optional<MouseGlobalPosition> {
 }
 
 auto Listener::is_key_pressed() -> optional<uint16_t> {
-    return key_pressed.exchange(nullopt);
+    optional<uint16_t> key_code{nullopt};
+    {
+        std::lock_guard lock{key_pressed_mutex};
+        if (key_pressed.empty()) {return key_code;}
+        key_code = key_pressed.front();
+        key_pressed.pop();
+    }
+    return key_code;
 }
 
 auto Listener::is_key_released() -> optional<uint16_t> {
-    return key_released.exchange(nullopt);
+    optional<uint16_t> key_code{nullopt};
+    {
+        std::lock_guard lock{key_released_mutex};
+        if (key_released.empty()) {return key_code;}
+        key_code = key_released.front();
+        key_released.pop();
+    }
+    return key_code;
 }
