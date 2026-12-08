@@ -20,23 +20,24 @@ static atomic<bool> mouse_right_released{true};
 
 static atomic<optional<MouseGlobalPosition>> mouse_global_position{nullopt};
 
-// static atomic<optional<uint16_t>> key_pressed{nullopt};
-// static atomic<optional<uint16_t>> key_released{nullopt};
-
 static queue<uint16_t> key_pressed;
 static std::mutex key_pressed_mutex;
 
 static queue<uint16_t> key_released;
 static std::mutex key_released_mutex;
 
+constexpr int MAX_QUEUE_SIZE = 20;
+
 static void push_key_pressed(const uint16_t keycode) {
     std::lock_guard lock{key_pressed_mutex};
     key_pressed.push(keycode);
+    if (key_pressed.size() > MAX_QUEUE_SIZE) {key_pressed.pop();}
 }
 
 static void push_key_released(const uint16_t keycode) {
     std::lock_guard lock{key_released_mutex};
     key_released.push(keycode);
+    if (key_released.size() > MAX_QUEUE_SIZE) {key_released.pop();}
 }
 
 static void dispatch_proc(uiohook_event *event) {

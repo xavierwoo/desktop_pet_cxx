@@ -44,8 +44,6 @@ void Pet::update() {
     mouse.update();
     keyboard.update();
 
-    toggle_pass_through();
-
     int process_count = 0;
     process_count += process_mouse_moved_event();
     process_count += process_mouse_left_pressed_event();
@@ -54,6 +52,8 @@ void Pet::update() {
     process_mouse_right_released_quest();
     process_count += process_key_pressed_event();
     process_key_released_queue();
+
+    toggle_pass_through();
 
     if (process_count == 0) {
         SetTargetFPS(30);
@@ -75,37 +75,24 @@ void Pet::draw() const {
 }
 
 void Pet::toggle_pass_through() {
-
-    if (IsKeyPressed(KEY_W)) {
+    if (mouse_left_clicked == false) {return;}
+    if (CheckCollisionPointCircle(mouse_window_pos, body_position, body_radius)) {
         if (showing_window_caption) {
             showing_window_caption = false;
             SetWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
-        }
-        else {
+        } else {
             showing_window_caption = true;
             ClearWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
         }
     }
-
-    //if (mouse_left_released == false) {return;}
-    //std::lock_guard lock(mouse_moved_queue_mutex);
-    //if (mouse_moved_queue.empty()) {return;}
-    //const Vector2 mouse_pos = mouse_moved_queue.front();
-    //if (CheckCollisionPointCircle(mouse_pos, body_position, body_radius)) {
-    //    if (showing_window_caption) {
-    //        showing_window_caption = false;
-    //        SetWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
-    //    } else {
-    //        showing_window_caption = true;
-    //        ClearWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
-    //    }
-    //}
+    mouse_left_clicked = false;
 }
 
 auto Pet::process_mouse_left_pressed_event() -> int {
     if (! Listener::is_mouse_left_pressed()) {return 0;}
     limbs[0].set_is_pressing_mouse(true);
     mouse.press_left();
+    mouse_left_clicked = true;
     return 1;
 }
 
@@ -135,16 +122,16 @@ auto Pet::process_mouse_moved_event()-> int {
         .x = static_cast<float>(mouse_g_pos_opt->x),
         .y = static_cast<float>(mouse_g_pos_opt->y)
     };
-    const Vector2 real_mouse_pos = Vector2Subtract(mouse_g_pos, GetWindowPosition());
+    mouse_window_pos = Vector2Subtract(mouse_g_pos, GetWindowPosition());
     for (auto& eye : eyes) {
-        eye.set_focus(real_mouse_pos);
+        eye.set_focus(mouse_window_pos);
     }
 
     const Vector2 virtual_mouse_pos = mouse.get_position();
 
     if (limbs[0].has_key_target()) {limbs[0].clear_key_target();}
     limbs[0].set_mouse_target(virtual_mouse_pos);
-    calculate_mouse_target(real_mouse_pos);
+    calculate_mouse_target(mouse_window_pos);
 
     return 1;
 }

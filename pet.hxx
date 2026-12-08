@@ -38,6 +38,9 @@ class Pet {
     Mouse mouse;
     Keyboard keyboard;
 
+    bool mouse_left_clicked{false};
+    Vector2 mouse_window_pos{};
+
     void toggle_pass_through();
 
     auto process_mouse_left_pressed_event() -> int;
