@@ -82,10 +82,12 @@ void Pet::toggle_pass_through() {
     if (CheckCollisionPointCircle(mouse_window_pos, body_position, body_radius)) {
         if (showing_window_caption) {
             showing_window_caption = false;
-            SetWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
+            SetWindowState(FLAG_WINDOW_UNDECORATED
+                | FLAG_WINDOW_MOUSE_PASSTHROUGH);
         } else {
             showing_window_caption = true;
-            ClearWindowState(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_MOUSE_PASSTHROUGH);
+            ClearWindowState(FLAG_WINDOW_UNDECORATED
+                | FLAG_WINDOW_MOUSE_PASSTHROUGH);
         }
     }
     mouse_left_clicked = false;

@@ -30,7 +30,7 @@ int main() {
         BeginDrawing();
             ClearBackground(BLANK);
             pet.draw();
-            // DrawFPS(10, 10);
+        //     // DrawFPS(10, 10);
         EndDrawing();
     }
 

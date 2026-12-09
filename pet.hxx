@@ -55,7 +55,7 @@ class Pet {
 
     void calculate_mouse_target(Vector2);
 
-    auto get_nearest_paw(Vector2) const -> int;
+    [[nodiscard]] auto get_nearest_paw(Vector2) const -> int;
 public:
     Pet();
     ~Pet() = default;
