@@ -35,8 +35,7 @@ void Fur::update() {
 
 void Fur::draw() const {
     for (int i = 0; i < HAIR_NUM; ++i) {
-        constexpr Color fur_color = {.r = 0, .g = 0, .b = 0, .a = 200};
-        DrawLineEx(hair_root[i], hair_point[i], 1, fur_color);
+        DrawLineEx(hair_root[i], hair_point[i], 1, BLACK);
     }
 }
 
