@@ -20,18 +20,19 @@ Pet::Pet() :
             .x = static_cast<float>(WINDOW_WIDTH) / 2.0f + 50.0f,
             .y = static_cast<float>(WINDOW_HEIGHT) / 3.0f
         }),
-    body_radius(50.0f),
+    body_radius(40.0f),
     showing_window_caption(true),
     eyes ({
         Eye({.x = -17.0f, .y = 0.0f}),
         Eye({.x = 17.0f, .y = 0.0f})
     }),
     limbs({
-        Limb({.x = -40.0f, .y = -20.0f}, {.x = -60.0f, .y = 75.0f}, -1.0f),
-        Limb({.x = 40.0f, .y = -20.0f}, {.x = 60.0f, .y = 75.0f}, 1.0f),
+        Limb({.x = -30.0f, .y = -20.0f}, {.x = -60.0f, .y = 75.0f}, -1.0f),
+        Limb({.x = 30.0f, .y = -20.0f}, {.x = 60.0f, .y = 75.0f}, 1.0f),
         Limb({.x = 25.0f, .y = 30.0f}, {.x = 30.0f, .y = 70.0f}, 1.0f),
         Limb({.x = -25.0f, .y = 30.0f}, {.x = -30.0f, .y = 70.0f}, -1.0f),
     }),
+    fur(body_position, body_radius, rng),
     mouse({body_position.x - 140.0f, body_position.y + 80.0f}),
     keyboard({body_position.x - 70.0f, body_position.y + 80.0f})
 {
@@ -65,6 +66,7 @@ void Pet::update() {
 void Pet::draw() const {
     mouse.draw();
     keyboard.draw();
+    fur.draw();
     for (auto& limb : limbs) {
         limb.draw();
     }

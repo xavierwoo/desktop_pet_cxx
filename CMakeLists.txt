@@ -37,6 +37,8 @@ add_executable(desktop_pet_cxx main.cxx
         mouse.hxx
         keyboard.cxx
         keyboard.hxx
+        fur.cxx
+        fur.hxx
 )
 
 target_include_directories(desktop_pet_cxx PRIVATE

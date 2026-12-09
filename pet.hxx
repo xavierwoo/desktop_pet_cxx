@@ -13,6 +13,7 @@
 #include "mouse.hxx"
 #include "keyboard.hxx"
 #include "listener.hxx"
+#include "fur.hxx"
 
 class Pet {
 
@@ -34,6 +35,7 @@ class Pet {
     std::mt19937 rng{std::random_device{}()};
 
     std::array<Limb, 4> limbs;
+    Fur fur;
 
     Mouse mouse;
     Keyboard keyboard;
