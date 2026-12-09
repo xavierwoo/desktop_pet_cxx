@@ -29,7 +29,7 @@ void Fur::update() {
         const Vector2 sum_force = Vector2Scale(Vector2Add(back_force, hair_force[i]), GetFrameTime());
 
         hair_point[i] = Vector2Add(hair_point[i], sum_force);
-        hair_force[i] = Vector2Scale(hair_force[i], std::clamp(1.0f - 2*GetFrameTime(), 0.0f, 1.0f));
+        hair_force[i] = Vector2Scale(hair_force[i], std::clamp(1.0f - 3*GetFrameTime(), 0.0f, 1.0f));
     }
 }
 
@@ -40,27 +40,20 @@ void Fur::draw() const {
     }
 }
 
-void Fur::add_force(const float force_pos_deg, const float force_range_deg, const float strength) {
+void Fur::add_force(const float force_pos_deg, const float force_range_deg, const Vector2 force) {
 
     const int mid_index = static_cast<int>(std::floorf(HAIR_NUM * force_pos_deg / 360.0f));
     const int index_range = static_cast<int>(std::floorf(HAIR_NUM * force_range_deg / 360.0f));
 
-    auto modify_hair_force = [this](const int index, const float strth) {
-        const float degree = static_cast<float>(index) * (360.0f / HAIR_NUM) * DEG2RAD;
-        const Vector2 direction = {.x = std::cosf(degree), .y = std::sinf(degree)};
-        const Vector2 force = Vector2Scale(direction, strth);
-        hair_force[index] = Vector2Add(hair_force[index], force);
-    };
-
     for (int i= 0; i< index_range; ++i) {
         int index = mid_index + i;
-        const float pull_strength = strength * (1 - static_cast<float>(i) / static_cast<float>(index_range));
+        const Vector2 pull_force = Vector2Scale(force,  1 - static_cast<float>(i) / static_cast<float>(index_range));
         if  (index >= HAIR_NUM) {index -= HAIR_NUM;}
-        modify_hair_force(index, pull_strength);
+        hair_force[index] = Vector2Add(hair_force[index], pull_force);
         if (i == 0) {continue;}
         index = mid_index - i;
         if (index < 0) {index += HAIR_NUM;}
-        modify_hair_force(index, pull_strength);
+        hair_force[index] = Vector2Add(hair_force[index], pull_force);
     }
 }
 

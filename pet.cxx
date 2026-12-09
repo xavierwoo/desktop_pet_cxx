@@ -53,7 +53,7 @@ void Pet::update() {
     process_count += process_mouse_right_pressed_event();
     process_mouse_right_released_quest();
     process_count += process_key_pressed_event();
-    process_key_released_queue();
+    process_key_released_event();
 
     toggle_pass_through();
 
@@ -134,13 +134,13 @@ auto Pet::process_mouse_moved_event()-> int {
     }
 
     // set fur movement
-    const auto [x, y] = Vector2Subtract(mouse_window_pos, body_position);
-    float degree = std::atan2f(y, x) * RAD2DEG;
-    const float force_strength = eye_move_distance * 0.01f;
-    fur.add_force(degree, 45, force_strength);
+    Vector2 fur_pull_force = Vector2Normalize(Vector2Subtract(mouse_window_pos, body_position));
+    fur_pull_force = Vector2Scale(fur_pull_force, eye_move_distance * 0.01f);
+    float degree = std::atan2f(fur_pull_force.y, fur_pull_force.x) * RAD2DEG;
+    fur.add_force(degree, 45, fur_pull_force);
     degree += 180;
     if (degree >= 360) degree -= 360;
-    fur.add_force(degree, 45, -force_strength);
+    fur.add_force(degree, 45, fur_pull_force);
 
     // set right arm and mouse movement
     const Vector2 virtual_mouse_pos = mouse.get_position();
@@ -180,20 +180,19 @@ auto Pet::process_key_pressed_event() -> int {
     }
 
     // set fur movement
-    const Vector2 limb_anker = limbs[paw].get_anker_position();
-    const auto direction = Vector2Subtract(key_position, limb_anker);
-    float force_strength = Vector2Length(direction) / 10.0f;
+    const auto [x, _] = limbs[paw].get_anker_position();
+    const Vector2 fur_pull_force = {.x = (key_position.x - x) * 0.5f, .y = 0.0f};
     float force_degree;
-    if (paw == 0){force_degree = 180.0f; force_strength *= -1.0f;}
-    else if (paw == 1){force_degree = 0.0f; force_strength *= -1.0f;}
-    else if (paw == 2){force_degree = 70.0f;}
-    else {force_degree = 110.0f;}
-    fur.add_force(force_degree, 45, force_strength);
+    if (paw == 0){force_degree = 180.0f;}
+    else if (paw == 1){force_degree = 0.0f;}
+    else if (paw == 2){force_degree = 60.0f;}
+    else {force_degree = 120.0f;}
+    fur.add_force(force_degree, 45, fur_pull_force);
 
     return 1;
 }
 
-void Pet::process_key_released_queue() {
+void Pet::process_key_released_event() {
     const auto key_code_opt = Listener::is_key_released();
     if (!key_code_opt.has_value()){return;}
     const uint16_t key_code = key_code_opt.value();
@@ -244,9 +243,7 @@ auto Pet::get_nearest_paw(const Vector2 target) const -> int {
         if (limbs[i].is_busy()) {continue;}
         const Vector2 paw_position = limbs[i].get_paw_position();
         float distance = Vector2Distance(paw_position, target) ;
-        if (i > 1) {
-            distance += 80;
-        }
+        if (i > 1) {distance += 80;}
         if (distance < min_distance) {
             min_distance = distance;
             nearest_paw = i;

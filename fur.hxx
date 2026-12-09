@@ -24,7 +24,7 @@ public:
     void update();
     void draw() const;
 
-    void add_force(float, float, float);
+    void add_force(float, float, Vector2);
 };
 
 #endif //DESKTOP_PET_CXX_FUR_HXX
