@@ -35,7 +35,7 @@ public:
     void update(Vector2, float);
     void draw() const;
 
-    void set_focus(Vector2);
+    auto set_focus(Vector2) -> float;
 };
 
 #endif //DESKTOP_PET_CXX_EYES_HXX

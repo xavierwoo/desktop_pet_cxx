@@ -27,7 +27,13 @@ void Eye::draw() const {
     DrawCircleV(iris_position, IRIS_RADIUS, BLACK);
 }
 
-void Eye::set_focus(const Vector2 new_focus) {
+auto Eye::set_focus(const Vector2 new_focus) -> float {
+    float ret;
+    if (focus.has_value()) {
+        ret = Vector2Distance(*focus, new_focus);
+    }else {
+        ret = Vector2Distance(body_position, new_focus);
+    }
     focus = new_focus;
     focusing_time = 0;
     float distance = Vector2Distance(*focus, body_position);
@@ -35,6 +41,8 @@ void Eye::set_focus(const Vector2 new_focus) {
     distance = std::clamp(distance, 0.0f, max_length);
     offset_length_max = distance / max_length * EYE_RADIUS / 2.0f;
     iris_offset_length_max = distance / max_length * (EYE_RADIUS - IRIS_RADIUS);
+
+    return ret;
 }
 
 void Eye::looking_to_focus_update() {

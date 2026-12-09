@@ -43,6 +43,7 @@ public:
     void clear_key_target();
 
     [[nodiscard]] auto get_paw_position() const -> Vector2 {return arm_points[2];}
+    [[nodiscard]] auto get_anker_position() const -> Vector2 {return arm_points[0];}
     void set_is_pressing_mouse(const bool value){is_pressing_mouse = value;}
     [[nodiscard]] bool is_busy() const {return mouse_target.has_value() || key_target.has_value();}
     [[nodiscard]] auto has_key_target() const -> bool {return key_target.has_value();}

@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "pet.hxx"
+#include "listener.hxx"
 
 extern const int WINDOW_WIDTH = 400;
 extern const int WINDOW_HEIGHT = 400;
@@ -10,7 +11,7 @@ static void init() {
         FLAG_WINDOW_TOPMOST
     );
 
-    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "黑黑");
+    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Heihei");
     SetExitKey(-1);
     SetTraceLogLevel(LOG_WARNING);
     SetTargetFPS(30);
@@ -18,6 +19,8 @@ static void init() {
 
 
 int main() {
+
+    Listener listener;
     init();
     Pet pet;
 

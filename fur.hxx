@@ -7,19 +7,24 @@
 
 #include "raylib.h"
 #include <array>
-#include <utility>
 #include <random>
 
 class Fur {
     Vector2 body_position;
-    std::array<std::pair<Vector2, Vector2>, 360> hair{};
+    static constexpr int HAIR_NUM = 360;
+    std::array<Vector2, HAIR_NUM> hair_root{};
+    std::array<Vector2, HAIR_NUM> hair_point_base{};
+    std::array<Vector2, HAIR_NUM> hair_point{};
+    std::array<Vector2, HAIR_NUM> hair_force{};
     std::mt19937& rng;
 public:
     explicit Fur(Vector2, float, std::mt19937&);
     ~Fur() = default;
 
-    // void update();
+    void update();
     void draw() const;
+
+    void add_force(float, float, float);
 };
 
 #endif //DESKTOP_PET_CXX_FUR_HXX

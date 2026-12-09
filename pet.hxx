@@ -12,7 +12,6 @@
 #include "limb.hxx"
 #include "mouse.hxx"
 #include "keyboard.hxx"
-#include "listener.hxx"
 #include "fur.hxx"
 
 class Pet {
@@ -20,8 +19,6 @@ class Pet {
     enum class EyeState {
         STARING, BLINKING
     };
-
-    Listener listener;
 
     Vector2 body_position;
     float body_radius;

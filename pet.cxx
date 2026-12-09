@@ -6,9 +6,9 @@
 
 #include <iostream>
 #include <mutex>
-#include <queue>
 #include <print>
 #include "raymath.h"
+#include "listener.hxx"
 
 using std::print;
 
@@ -42,6 +42,7 @@ void Pet::update() {
 
     eyes_update();
     limbs_update();
+    fur.update();
     mouse.update();
     keyboard.update();
 
@@ -125,12 +126,24 @@ auto Pet::process_mouse_moved_event()-> int {
         .y = static_cast<float>(mouse_g_pos_opt->y)
     };
     mouse_window_pos = Vector2Subtract(mouse_g_pos, GetWindowPosition());
+
+    float eye_move_distance{0};
+    // set eye movement
     for (auto& eye : eyes) {
-        eye.set_focus(mouse_window_pos);
+        eye_move_distance = eye.set_focus(mouse_window_pos);
     }
 
-    const Vector2 virtual_mouse_pos = mouse.get_position();
+    // set fur movement
+    const auto [x, y] = Vector2Subtract(mouse_window_pos, body_position);
+    float degree = std::atan2f(y, x) * RAD2DEG;
+    const float force_strength = eye_move_distance * 0.01f;
+    fur.add_force(degree, 45, force_strength);
+    degree += 180;
+    if (degree >= 360) degree -= 360;
+    fur.add_force(degree, 45, -force_strength);
 
+    // set right arm and mouse movement
+    const Vector2 virtual_mouse_pos = mouse.get_position();
     if (limbs[0].has_key_target()) {limbs[0].clear_key_target();}
     limbs[0].set_mouse_target(virtual_mouse_pos);
     calculate_mouse_target(mouse_window_pos);
@@ -155,15 +168,28 @@ auto Pet::process_key_pressed_event() -> int {
     if (! keyboard.has_key(key_code)) {return 0;}
     if (keyboard.is_key_pressed(key_code)) {return 1;}
 
-    const Vector2 key_center = keyboard.get_key_position(key_code);
+    const Vector2 key_position = keyboard.get_key_position(key_code);
 
-    const int paw = get_nearest_paw(key_center);
+    // set arm and eye movement
+    const int paw = get_nearest_paw(key_position);
     if (paw == -1) {return 0;}
-    limbs[paw].set_key_target(key_center);
+    limbs[paw].set_key_target(key_position);
     keyboard.press_key(key_code, paw);
     for (auto& eye : eyes) {
-        eye.set_focus(key_center);
+        eye.set_focus(key_position);
     }
+
+    // set fur movement
+    const Vector2 limb_anker = limbs[paw].get_anker_position();
+    const auto direction = Vector2Subtract(key_position, limb_anker);
+    float force_strength = Vector2Length(direction) / 10.0f;
+    float force_degree;
+    if (paw == 0){force_degree = 180.0f; force_strength *= -1.0f;}
+    else if (paw == 1){force_degree = 0.0f; force_strength *= -1.0f;}
+    else if (paw == 2){force_degree = 70.0f;}
+    else {force_degree = 110.0f;}
+    fur.add_force(force_degree, 45, force_strength);
+
     return 1;
 }
 
@@ -217,11 +243,13 @@ auto Pet::get_nearest_paw(const Vector2 target) const -> int {
     for (int i = 0; i < limbs.size(); ++i) {
         if (limbs[i].is_busy()) {continue;}
         const Vector2 paw_position = limbs[i].get_paw_position();
-        const float distance = Vector2Distance(paw_position, target) + static_cast<float>(i / 2) * 80;
+        float distance = Vector2Distance(paw_position, target) ;
+        if (i > 1) {
+            distance += 80;
+        }
         if (distance < min_distance) {
             min_distance = distance;
             nearest_paw = i;
-            if (nearest_paw >= 1) {return nearest_paw;}
         }
     }
     return nearest_paw;
