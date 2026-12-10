@@ -7,6 +7,7 @@
 
 #include "raylib.h"
 #include <optional>
+#include <random>
 
 class Eye {
 
@@ -17,6 +18,7 @@ class Eye {
     float offset_length_max{0};
 
     Vector2 iris_offset{};
+    Vector2 iris_base_offset{};
     Vector2 iris_position{};
     float iris_offset_length_max{0};
 
@@ -26,10 +28,12 @@ class Eye {
     // for blinking
     float radius_y;
 
+    float eye_radius_variation{0};
+
     void looking_to_focus_update();
 public:
     static constexpr float EYE_RADIUS = 15.0f;
-    Eye(Vector2);
+    Eye(Vector2, std::mt19937&);
     ~Eye() = default;
 
     void update(Vector2, float);

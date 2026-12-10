@@ -10,10 +10,14 @@ static constexpr float IRIS_RADIUS = 5.0f;
 static constexpr float MOVING_SPEED = 200.0f;
 static constexpr float MAX_FOCUSING_TIME = 0.5f;
 
-Eye::Eye(const Vector2 bo) :
+Eye::Eye(const Vector2 bo, std::mt19937& rng) :
     base_offset(bo),
     radius_y(EYE_RADIUS)
 {
+    std::uniform_real_distribution<float> distribution(-3.0f, 3.0f);
+    iris_base_offset.x = distribution(rng);
+    iris_base_offset.y = distribution(rng);
+    eye_radius_variation = distribution(rng);
 }
 
 void Eye::update(const Vector2 body_pos, const float ry) {
@@ -23,7 +27,7 @@ void Eye::update(const Vector2 body_pos, const float ry) {
 }
 
 void Eye::draw() const {
-    DrawEllipseV(position, EYE_RADIUS, radius_y, WHITE);
+    DrawEllipseV(position, EYE_RADIUS + eye_radius_variation, radius_y, WHITE);
     DrawCircleV(iris_position, IRIS_RADIUS, BLACK);
 }
 
@@ -64,7 +68,7 @@ void Eye::looking_to_focus_update() {
         iris_offset = Vector2Scale(iris_offset, 0.9f);
     }
     position = Vector2Add(Vector2Add(body_position, base_offset), offset);
-    iris_position = Vector2Add(position, iris_offset);
+    iris_position = Vector2Add(Vector2Add(position, iris_base_offset), iris_offset);
 
     if (focus.has_value()) {
         focusing_time += GetFrameTime();

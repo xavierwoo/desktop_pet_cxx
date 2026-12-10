@@ -16,6 +16,7 @@ extern const int WINDOW_WIDTH;
 extern const int WINDOW_HEIGHT;
 
 Pet::Pet() :
+    rng(std::random_device{}()),
     body_position({
             .x = static_cast<float>(WINDOW_WIDTH) / 2.0f + 50.0f,
             .y = static_cast<float>(WINDOW_HEIGHT) / 3.0f
@@ -23,8 +24,8 @@ Pet::Pet() :
     body_radius(40.0f),
     showing_window_caption(true),
     eyes ({
-        Eye({.x = -17.0f, .y = 0.0f}),
-        Eye({.x = 17.0f, .y = 0.0f})
+        Eye({.x = -17.0f, .y = 0.0f}, rng),
+        Eye({.x = 17.0f, .y = 0.0f}, rng)
     }),
     limbs({
         Limb({.x = -30.0f, .y = -20.0f}, {.x = -60.0f, .y = 75.0f}, -1.0f),

@@ -20,6 +20,7 @@ class Pet {
         STARING, BLINKING
     };
 
+    std::mt19937 rng;
     Vector2 body_position;
     float body_radius;
 
@@ -29,7 +30,6 @@ class Pet {
     std::array<Eye, 2> eyes;
     float eye_stare_timer{0};
     float eye_blink_timer{0};
-    std::mt19937 rng{std::random_device{}()};
 
     std::array<Limb, 4> limbs;
     Fur fur;
