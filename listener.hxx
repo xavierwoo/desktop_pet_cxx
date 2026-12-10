@@ -7,6 +7,8 @@
 
 #include <optional>
 #include <thread>
+#include <queue>
+#include <mutex>
 
 struct MouseGlobalPosition {
     int x, y;

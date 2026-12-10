@@ -5,19 +5,19 @@
 #include "listener.hxx"
 #include "uiohook.h"
 #include <atomic>
+#include <iostream>
 #include <utility>
-#include <queue>
-#include <mutex>
-#include <print>
+#include <format>
 
 using std::atomic, std::optional, std::nullopt, std::pair;
 using std::queue;
+using std::cerr, std::format;
 
 static atomic<bool> mouse_left_pressed{false};
-static atomic<bool> mouse_left_released{true};
+static atomic<bool> mouse_left_released{false};
 
 static atomic<bool> mouse_right_pressed{false};
-static atomic<bool> mouse_right_released{true};
+static atomic<bool> mouse_right_released{false};
 
 static atomic<optional<MouseGlobalPosition>> mouse_global_position{nullopt};
 
@@ -27,18 +27,21 @@ static std::mutex key_pressed_mutex;
 static queue<uint16_t> key_released;
 static std::mutex key_released_mutex;
 
-constexpr int MAX_QUEUE_SIZE = 20;
+static bool singleton_flag{false};
+
+static void push_bounded(std::queue<uint16_t>& q, std::mutex& mutex, const uint16_t keycode) {
+    constexpr auto MAX_QUEUE_SIZE = 64;
+    std::lock_guard lock{mutex};
+    q.push(keycode);
+    if (q.size() >= MAX_QUEUE_SIZE) {q.pop();}
+}
 
 static void push_key_pressed(const uint16_t keycode) {
-    std::lock_guard lock{key_pressed_mutex};
-    key_pressed.push(keycode);
-    if (key_pressed.size() > MAX_QUEUE_SIZE) {key_pressed.pop();}
+    push_bounded(key_pressed, key_pressed_mutex,keycode);
 }
 
 static void push_key_released(const uint16_t keycode) {
-    std::lock_guard lock{key_released_mutex};
-    key_released.push(keycode);
-    if (key_released.size() > MAX_QUEUE_SIZE) {key_released.pop();}
+    push_bounded(key_released, key_released_mutex, keycode);
 }
 
 static void dispatch_proc(uiohook_event *event) {
@@ -74,10 +77,17 @@ static void dispatch_proc(uiohook_event *event) {
 }
 
 static void listen() {
-    hook_run();
+    const auto status = hook_run();
+    if (status != UIOHOOK_SUCCESS) {
+        throw std::runtime_error("Failed to start uiohook");
+    }
 }
 
 Listener::Listener() {
+    if (singleton_flag) {
+        throw std::logic_error("Only one Listener instance is allowed.");
+    }
+    singleton_flag = true;
     hook_set_dispatch_proc(dispatch_proc);
     listener_thread = std::thread(listen);
 }

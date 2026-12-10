@@ -60,7 +60,7 @@ void Pet::update() {
     if (process_count == 0) {
         SetTargetFPS(30);
     }else {
-        SetTargetFPS(240);
+        SetTargetFPS(120);
     }
 }
 
@@ -139,10 +139,10 @@ auto Pet::process_mouse_moved_event()-> int {
     Vector2 fur_pull_force = Vector2Normalize(Vector2Subtract(mouse_window_pos, body_position));
     fur_pull_force = Vector2Scale(fur_pull_force, eye_move_distance * 0.01f);
     float degree = std::atan2f(fur_pull_force.y, fur_pull_force.x) * RAD2DEG;
-    fur.add_force(degree, 45, fur_pull_force);
+    fur.add_pull_force(degree, 45, fur_pull_force);
     degree += 180;
     if (degree >= 360) degree -= 360;
-    fur.add_force(degree, 45, fur_pull_force);
+    fur.add_pull_force(degree, 45, fur_pull_force);
 
     // set right arm and mouse movement
     const Vector2 virtual_mouse_pos = mouse.get_position();
@@ -182,14 +182,10 @@ auto Pet::process_key_pressed_event() -> int {
     }
 
     // set fur movement
-    const auto [x, _] = limbs[paw].get_anker_position();
-    const Vector2 fur_pull_force = {.x = (key_position.x - x) * 0.5f, .y = 0.0f};
-    float force_degree;
-    if (paw == 0){force_degree = 180.0f;}
-    else if (paw == 1){force_degree = 0.0f;}
-    else if (paw == 2){force_degree = 60.0f;}
-    else {force_degree = 120.0f;}
-    fur.add_force(force_degree, 45, fur_pull_force);
+    if (paw == 0) { fur.add_twist_force(220.0f, 70.0f, 10.0f, false);}
+    else if (paw == 1) { fur.add_twist_force(320.0f, 70.0f, 10.0f, true);}
+    else if (paw == 2) { fur.add_twist_force(60.0f, 45.0f, 5.0f, true);}
+    else { fur.add_twist_force(100.0f, 45.0f, 5.0f, false);}
 
     return 1;
 }

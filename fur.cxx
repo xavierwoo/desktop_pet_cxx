@@ -39,7 +39,7 @@ void Fur::draw() const {
     }
 }
 
-void Fur::add_force(const float force_pos_deg, const float force_range_deg, const Vector2 force) {
+void Fur::add_pull_force(const float force_pos_deg, const float force_range_deg, const Vector2 force) {
 
     const int mid_index = static_cast<int>(std::floorf(HAIR_NUM * force_pos_deg / 360.0f));
     const int index_range = static_cast<int>(std::floorf(HAIR_NUM * force_range_deg / 360.0f));
@@ -47,7 +47,7 @@ void Fur::add_force(const float force_pos_deg, const float force_range_deg, cons
     for (int i= 0; i< index_range; ++i) {
         int index = mid_index + i;
         const Vector2 pull_force = Vector2Scale(force,  1 - static_cast<float>(i) / static_cast<float>(index_range));
-        if  (index >= HAIR_NUM) {index -= HAIR_NUM;}
+        if (index >= HAIR_NUM) {index -= HAIR_NUM;}
         hair_force[index] = Vector2Add(hair_force[index], pull_force);
         if (i == 0) {continue;}
         index = mid_index - i;
@@ -56,3 +56,19 @@ void Fur::add_force(const float force_pos_deg, const float force_range_deg, cons
     }
 }
 
+void Fur::add_twist_force(const float pos_degree, const float end_degree, const float force, const bool is_clockwise) {
+    const int start_index = static_cast<int>(std::floorf(HAIR_NUM * pos_degree / 360.0f));
+    const int index_range = static_cast<int>(std::floorf(HAIR_NUM * end_degree / 360.0f));
+
+    for (int i=0; i< index_range; ++i) {
+        int index = is_clockwise ? start_index + i : start_index - i;
+        if (index >= HAIR_NUM) {index -= HAIR_NUM;}
+        if (index < 0) {index += HAIR_NUM;}
+        const float scaled_force = force * ( 1 - static_cast<float>(i) / static_cast<float>(index_range));
+        const float degree = static_cast<float>(index) * (360.0f / HAIR_NUM) * DEG2RAD;
+        const Vector2 direction = Vector2Rotate({.x = std::cosf(degree), .y = std::sinf(degree)},
+            is_clockwise ? PI/2.0f : -PI/2.0f);
+        const Vector2 twist_force = Vector2Scale(direction, scaled_force);
+        hair_force[index] = Vector2Add(hair_force[index], twist_force);
+    }
+}
