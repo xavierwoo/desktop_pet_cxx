@@ -12,7 +12,7 @@ Fur::Fur(const Vector2 bp, const float body_radius, std::mt19937& r)  :
 {
     for (int i = 0; i < HAIR_NUM; ++i) {
         const float degree = static_cast<float>(i) * (360.0f / HAIR_NUM) * DEG2RAD;
-        const Vector2 direction = {.x = std::cosf(degree), .y = std::sinf(degree)};
+        const Vector2 direction = {.x = std::cos(degree), .y = std::sin(degree)};
         std::uniform_real_distribution<float> length_dist{0.0f, 10.0f};
         constexpr float random_degree = 10 * DEG2RAD;
         std::uniform_real_distribution<float> direction_dist(-random_degree, random_degree);
@@ -66,7 +66,7 @@ void Fur::add_twist_force(const float pos_degree, const float end_degree, const 
         if (index < 0) {index += HAIR_NUM;}
         const float scaled_force = force * ( 1 - static_cast<float>(i) / static_cast<float>(index_range));
         const float degree = static_cast<float>(index) * (360.0f / HAIR_NUM) * DEG2RAD;
-        const Vector2 direction = Vector2Rotate({.x = std::cosf(degree), .y = std::sinf(degree)},
+        const Vector2 direction = Vector2Rotate({.x = std::cos(degree), .y = std::sin(degree)},
             is_clockwise ? PI/2.0f : -PI/2.0f);
         const Vector2 twist_force = Vector2Scale(direction, scaled_force);
         hair_force[index] = Vector2Add(hair_force[index], twist_force);

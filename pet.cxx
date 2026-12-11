@@ -141,7 +141,7 @@ auto Pet::process_mouse_moved_event()-> int {
     // set fur movement
     Vector2 fur_pull_force = Vector2Normalize(Vector2Subtract(mouse_window_pos, body_position));
     fur_pull_force = Vector2Scale(fur_pull_force, eye_move_distance * 0.01f);
-    float degree = std::atan2f(fur_pull_force.y, fur_pull_force.x) * RAD2DEG;
+    float degree = std::atan2(fur_pull_force.y, fur_pull_force.x) * RAD2DEG;
     fur.add_pull_force(degree, 45, fur_pull_force);
     degree += 180;
     if (degree >= 360) degree -= 360;
