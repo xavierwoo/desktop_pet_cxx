@@ -53,6 +53,9 @@ void Limb::set_mouse_target(const Vector2 t) {
 }
 
 void Limb::paw_update(const Vector2 body_position) {
+    if (std::isnan(paw_offset.x)) {
+        paw_offset = {.x = 0.0f, .y = 0.0f};
+    }
     const Vector2 paw_idle_pos = Vector2Add(body_position, paw_base);
     const Vector2 current_paw = Vector2Add(paw_idle_pos, paw_offset);
     Vector2 movement;
