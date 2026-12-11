@@ -53,10 +53,13 @@ static void dispatch_proc(uiohook_event *event) {
             } else if (event->data.mouse.button == MOUSE_BUTTON2) {
                 mouse_right_pressed.store(true);
             }
-        case EVENT_MOUSE_WHEEL:
         case EVENT_MOUSE_MOVED:
             mouse_global_position.store(MouseGlobalPosition{
                 .x = event->data.mouse.x, .y = event->data.mouse.y});
+            break;
+        case EVENT_MOUSE_WHEEL:
+            mouse_global_position.store(MouseGlobalPosition{
+                .x = event->data.wheel.x, .y = event->data.wheel.y});
             break;
         case EVENT_MOUSE_RELEASED:
             if (event->data.mouse.button == MOUSE_BUTTON1) {
