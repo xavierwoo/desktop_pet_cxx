@@ -16,9 +16,7 @@ static void init() {
     SetTargetFPS(30);
 }
 
-
 int main() {
-
     Listener listener;
     init();
     Pet pet;
@@ -29,7 +27,6 @@ int main() {
         BeginDrawing();
             ClearBackground(BLANK);
             pet.draw();
-        //     // DrawFPS(10, 10);
         EndDrawing();
     }
 

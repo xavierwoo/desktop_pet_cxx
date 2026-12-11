@@ -122,22 +122,18 @@ auto Listener::is_mouse_moved() -> optional<MouseGlobalPosition> {
 
 auto Listener::is_key_pressed() -> optional<uint16_t> {
     optional<uint16_t> key_code{nullopt};
-    {
-        std::lock_guard lock{key_pressed_mutex};
-        if (key_pressed.empty()) {return key_code;}
-        key_code = key_pressed.front();
-        key_pressed.pop();
-    }
+    std::lock_guard lock{key_pressed_mutex};
+    if (key_pressed.empty()) {return key_code;}
+    key_code = key_pressed.front();
+    key_pressed.pop();
     return key_code;
 }
 
 auto Listener::is_key_released() -> optional<uint16_t> {
     optional<uint16_t> key_code{nullopt};
-    {
-        std::lock_guard lock{key_released_mutex};
-        if (key_released.empty()) {return key_code;}
-        key_code = key_released.front();
-        key_released.pop();
-    }
+    std::lock_guard lock{key_released_mutex};
+    if (key_released.empty()) {return key_code;}
+    key_code = key_released.front();
+    key_released.pop();
     return key_code;
 }
