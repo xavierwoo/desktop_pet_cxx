@@ -4,6 +4,10 @@
 
 #include "mouse.hxx"
 #include "raymath.h"
+#include <cmath>
+#include "print"
+
+
 
 constexpr float MOUSE_WIDTH = 15.0f;
 constexpr float MOUSE_HEIGHT = 20.0f;
@@ -29,6 +33,11 @@ Mouse::Mouse(const Vector2 pb) :
 {}
 
 void Mouse::update() {
+    if (std::isnan(mouse_rect.x)) {
+        mouse_rect.x = position_base.x;
+        mouse_rect.y = position_base.y;
+        TraceLog(LOG_INFO, "Reset mouse position");
+    }
     if (target.has_value()) {
         const Vector2 curr_pos = {mouse_rect.x, mouse_rect.y};
         const float distance = Vector2Distance(*target, curr_pos);

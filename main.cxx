@@ -13,7 +13,6 @@ static void init() {
 
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Heihei");
     SetExitKey(-1);
-    SetTraceLogLevel(LOG_WARNING);
     SetTargetFPS(30);
 }
 

@@ -58,11 +58,13 @@ void Pet::update() {
 
     toggle_pass_through();
 
+    SetTraceLogLevel(LOG_WARNING);
     if (process_count == 0) {
         SetTargetFPS(30);
     }else {
         SetTargetFPS(120);
     }
+    SetTraceLogLevel(LOG_INFO);
 }
 
 void Pet::draw() const {
