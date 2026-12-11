@@ -131,7 +131,7 @@ Keyboard::Keyboard(const Vector2 pb) :
                .width = KEY_WIDTH, .height = KEY_HEIGHT}},
         {VC_SHIFT_R, {.x = pb.x + MARGIN_LEFT + KEY_WIDTH + 1.0f, .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
                .width = KEY_WIDTH * 2.0, .height = KEY_HEIGHT}},
-        {65536, {.x = pb.x + MARGIN_LEFT, .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
+        {65535, {.x = pb.x + MARGIN_LEFT, .y = pb.y + MARGIN_TOP + 1 * (KEY_HEIGHT + 1),
                .width = KEY_WIDTH, .height = KEY_HEIGHT}},
 
         // fifth row
